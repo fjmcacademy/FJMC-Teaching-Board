@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Teacher access list: each teacher can read only their own authorization record.
+    match /teachers/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false; // Add/disable teachers from Firebase Console only.
+    }
+
+    // Device locks are server-managed by Cloud Functions (Admin SDK bypasses rules).
+    match /studentDeviceLocks/{uid} {
+      allow read, write: if false;
+    }
+
+    // Default deny for all other documents until explicitly required by the app.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

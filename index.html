@@ -1,0 +1,3038 @@
+<!doctype html>
+<html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Teaching Board</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#0d0e11;
+      --panel:#090a0d;
+      --bar:#17181b;
+      --border:#2b2c31;
+      --muted:#758095;
+      --paper:#fff;
+      --rule:#cfdae8;
+      --gap:30px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%}
+    body{
+      background:var(--bg);
+      color:#e8ebf0;
+      font:13px/1.35 Inter,system-ui,Segoe UI,sans-serif;
+      height:100vh;
+      overflow:hidden;
+    }
+    button,select,input{font:inherit;color:inherit}
+    button{
+      background:#121317;
+      border:1px solid #303138;
+      border-radius:6px;
+      padding:5px 9px;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    button:hover{background:#23242a}
+    button.active{
+      border-color:#9c7af3;
+      background:#28213a;
+    }
+    .app{height:100vh;display:flex}\n    body:not(.fjmc-authenticated) .app{display:none!important}\n    #fjmcAuthGate{position:fixed;inset:0;z-index:999999;background:#0d0e11;display:flex;align-items:center;justify-content:center;padding:20px;font:14px Inter,system-ui,sans-serif}\n    #fjmcAuthCard{width:min(420px,100%);background:#17181b;border:1px solid #383940;border-radius:14px;padding:28px;box-shadow:0 12px 45px #0009;text-align:center}\n    #fjmcAuthCard h2{margin:0 0 10px;color:#fff}\n    #fjmcAuthCard p{color:#aab2c0;line-height:1.5}\n    #fjmcGoogleLogin{background:#e8ebf0;color:#17181b;border:0;border-radius:7px;padding:12px 18px;font-weight:700;cursor:pointer;width:100%}\n    #fjmcAuthStatus{min-height:22px;color:#fbbf24;margin-top:12px;font-size:12px}
+    .sidebar{
+      width:205px;
+      min-width:205px;
+      background:var(--panel);
+      border-right:1px solid #25262a;
+      padding:9px;
+      overflow:auto;
+      scrollbar-width:thin;
+      scrollbar-color:#555 transparent;
+      transition:width .18s,min-width .18s,padding .18s;
+    }
+    body.sidebar-hidden .sidebar{
+      width:0;
+      min-width:0;
+      padding-left:0;
+      padding-right:0;
+      overflow:hidden;
+      border:0;
+    }
+    .brand{font-weight:700;font-size:14px;padding:1px 0 11px}
+    .section{font-size:10px;letter-spacing:1px;color:#8591a4;margin:14px 0 7px}
+    .themes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .themes button{text-align:left;font-size:11px;padding:7px}
+    .small{font-size:10px;color:#8390a3;margin:8px 0 4px}
+    .range{width:100%;accent-color:#a78bfa}
+    .swatchbox{padding:8px;border:1px solid #292a30;border-radius:8px}
+    .swatchgrid{display:flex;flex-wrap:wrap;gap:5px}
+    .swatch{
+      width:23px;height:23px;border:2px solid #454851;padding:0;
+      border-radius:50%;flex:none
+    }
+    .swatch.sel{outline:2px solid white;outline-offset:1px}
+    .tool-list{display:grid;gap:3px}
+    .tool{
+      position:relative;text-align:left;background:transparent;
+      border-color:transparent;padding:7px 5px 7px 13px
+    }
+    .tool:before{
+      content:"";position:absolute;left:2px;top:7px;bottom:7px;width:3px;
+      background:var(--c);border-radius:3px
+    }
+    .tool small{display:block;color:#697589;font-size:10px}
+    .tool.sel{background:#222329;border-color:#303138}
+    .record{
+      border:1px solid #292a30;border-radius:8px;
+      padding:8px;color:#9aa3b0;font-size:10px
+    }
+    .record p{margin:7px 0}
+    .record select{
+      width:100%;background:#15161a;border:1px solid #383941;
+      border-radius:5px;padding:6px;margin:5px 0
+    }
+    .workspace{flex:1;min-width:0;display:flex;flex-direction:column}
+    .toolbar,.subbar{
+      display:flex;align-items:center;gap:5px;padding:4px 8px;
+      background:var(--bar);border-bottom:1px solid #28292e;
+      white-space:nowrap;overflow-x:auto;min-height:34px;
+      transition:height .18s,min-height .18s,padding .18s,opacity .18s
+    }
+    body.toolbar-hidden .toolbar{
+      height:0;min-height:0;padding-top:0;padding-bottom:0;
+      overflow:hidden;border:0;opacity:0
+    }
+    .toolbar button,.subbar button{font-size:12px;padding:4px 8px}
+    .spacer{flex:1}
+    .subbar{background:#101114;min-height:32px}
+    .subbar select{
+      background:#17181c;border:1px solid #383940;
+      border-radius:5px;padding:4px 7px
+    }
+    .stage{
+      flex:1;overflow:auto;position:relative;
+      padding:60px 30px 45px;background:#0d0e11;
+      display:block;
+    }
+    #pages{width:max-content;min-width:100%;display:flex;flex-direction:column;align-items:center;margin:0 auto}
+    .sheet-wrap{
+      position:relative;width:min(78vw,850px);min-width:560px;height:1200px;
+      background:var(--paper);box-shadow:0 6px 25px #0008;overflow:hidden;
+      flex:none;
+    }
+    .sheet{
+      position:absolute;inset:0;background-color:var(--paper);
+      background-image:repeating-linear-gradient(
+        to bottom,transparent 0,transparent calc(var(--gap) - 1px),
+        var(--rule) calc(var(--gap) - 1px),var(--rule) var(--gap)
+      );
+      touch-action:none
+    }
+    .sheet.blank{background-image:none}
+    .sheet.grid{
+      background-image:linear-gradient(var(--rule) 1px,transparent 1px),
+        linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+      background-size:var(--gap) var(--gap)
+    }
+    .sheet.dotted{
+      background-image:radial-gradient(var(--rule) 1px,transparent 1px);
+      background-size:var(--gap) var(--gap)
+    }
+    .sheet canvas{
+      position:absolute;inset:0;width:100%;height:100%;
+      touch-action:none;display:block
+    }
+    .sheet canvas[data-pdf-page]{
+      z-index:0;
+      pointer-events:none;
+    }
+    .sheet canvas[data-page]{
+      z-index:5 !important;
+      pointer-events:auto !important;
+      cursor:crosshair;
+      touch-action:none !important;
+      user-select:none;
+      -webkit-user-select:none;
+    }
+    #boardPointerPreview{
+      position:fixed;left:0;top:0;width:12px;height:12px;
+      border:1.5px solid #111;background:rgba(255,255,255,.22);
+      border-radius:50%;pointer-events:none;z-index:99999;
+      transform:translate(-50%,-50%);display:none;
+      box-shadow:0 0 0 1px rgba(255,255,255,.9),0 1px 4px #0009;
+    }
+    #boardPointerPreview.eraser{border:2px solid #ef4444;background:rgba(239,68,68,.12);box-shadow:0 0 0 1px #fff,0 1px 5px #0009}
+    .page-tag{
+      position:absolute;top:-29px;left:50%;transform:translateX(-50%);
+      color:#606b7b;background:#17181c;border-radius:20px;
+      padding:4px 11px;font-size:10px
+    }
+    .palrow{display:flex;gap:5px}
+    .palrow .swatch{width:20px;height:20px}
+    .camera-float{
+      display:none;position:fixed;z-index:10;
+      left:calc(100% - 310px);top:100px;width:250px;height:170px;
+      border:2px solid #d8d8dd;background:#090a0c;
+      box-shadow:0 6px 25px #0009;touch-action:none;resize:both;
+      overflow:hidden;min-width:100px;min-height:70px
+    }
+    .camera-float.on{display:block}
+    .camera-float.circle{border-radius:50%;resize:none}
+    .camera-float.square{width:180px;height:180px;resize:both}
+    .camera-float.rect{border-radius:8px}
+    .camera-float video{width:100%;height:100%;object-fit:cover}
+    .camera-float.mirror video{transform:scaleX(-1)}
+    .cam-bar{
+      position:absolute;top:3px;left:50%;transform:translateX(-50%);
+      z-index:2;display:flex;gap:3px;
+      opacity:0;visibility:hidden;
+      transition:opacity .15s,visibility .15s
+    }
+    .camera-float:hover .cam-bar,
+    .camera-float:focus-within .cam-bar{opacity:.95;visibility:visible}
+    .cam-bar button{font-size:10px;padding:3px 5px;background:#08090ccc}
+    .corner{
+      position:absolute;width:14px;height:14px;right:0;bottom:0;
+      background:#cbd5e1;border:2px solid #111;
+      cursor:nwse-resize;z-index:3
+    }
+    .modal{
+      position:fixed;inset:0;z-index:20;background:#0009;
+      display:none;place-items:center
+    }
+    .modal.open{display:grid}
+    .dialog{
+      width:min(480px,92vw);background:#17181d;
+      border:1px solid #464851;border-radius:12px;padding:18px
+    }
+    .dialog h3{margin:0 0 10px}
+    .dialog p{color:#aab1bf}
+    .dialog input,.dialog textarea{
+      width:100%;background:#0d0e11;border:1px solid #3c3e46;
+      border-radius:6px;padding:8px;margin:5px 0
+    }
+    .dialog textarea{min-height:80px}
+    .row{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+    .chat-panel{
+      display:none;position:fixed;right:14px;bottom:14px;
+      width:min(340px,calc(100vw - 24px));max-height:48vh;
+      z-index:30;background:#14161b;border:1px solid #42444d;
+      border-radius:10px;padding:10px;box-sizing:border-box;
+      box-shadow:0 8px 28px #0009
+    }
+    .chat-panel.open{display:flex;flex-direction:column}
+    .chat-log{overflow:auto;min-height:90px;max-height:220px;color:#cdd5e1;font-size:12px}
+    .chat-compose{display:flex;gap:5px}
+    .chat-compose input{
+      min-width:0;flex:1;background:#0c0d10;
+      border:1px solid #34363c;border-radius:5px;padding:6px
+    }
+    .toast{
+      position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
+      z-index:30;background:#22242a;border:1px solid #454750;
+      padding:9px 14px;border-radius:8px;display:none
+    }
+    .toast.show{display:block}
+    .student-screen{
+      display:none;position:fixed;inset:0;z-index:15;
+      background:#000;padding:0;box-sizing:border-box;overflow:hidden
+    }
+    .student-screen.open{display:block}
+    .student-top{
+      display:flex;align-items:center;justify-content:flex-start;
+      flex-wrap:wrap;gap:8px;padding:8px 10px;
+      position:absolute;top:0;left:0;right:0;z-index:5;
+      background:linear-gradient(#000c,transparent);
+      opacity:0;visibility:hidden;pointer-events:none;
+      transition:opacity .18s ease,visibility .18s ease
+    }
+    .student-top .spacer{display:none}
+    .student-top button{flex:0 0 auto;white-space:nowrap}
+    .student-top.controls-visible{
+      opacity:1;visibility:visible;pointer-events:auto
+    }
+    .student-top.controls-hidden{
+      opacity:0;visibility:hidden;pointer-events:none
+    }
+    .student-screen:fullscreen{padding:0;background:#000}
+    .student-video-bg{
+      display:block;position:absolute;inset:-24px;
+      width:calc(100% + 48px);height:calc(100% + 48px);
+      object-fit:cover;object-position:center;
+      filter:blur(22px) brightness(.48);opacity:.8;
+      transform:scale(1.04);pointer-events:none
+    }
+    .student-video{
+      display:block;position:absolute;inset:0;
+      width:100%;height:100%;object-fit:contain;object-position:center;
+      background:transparent;border-radius:0;
+      transform-origin:center center;touch-action:none;will-change:transform
+    }
+    @media (orientation:landscape) and (max-height:600px){
+      .student-top{gap:5px;padding:5px 8px}
+      .student-top button{font-size:13px;padding:5px 8px}
+      .student-top b{font-size:14px}
+    }
+    @media (max-width:700px){
+      .student-top{gap:5px;padding:6px}
+      .student-top b{width:100%;font-size:14px}
+      .student-top button{font-size:12px;padding:5px 7px}
+    }
+    .comfort{filter:sepia(.14)}
+    .view-toggle{
+      position:fixed;z-index:35;top:8px;left:8px;
+      font-size:11px;padding:5px 8px;background:#17181bcc
+    }
+    #toolbarToggle{left:auto;right:8px}
+    .slide-panel{
+      display:none;position:absolute;z-index:25;right:10px;top:76px;bottom:10px;
+      width:190px;max-width:42vw;background:#111319;border:1px solid #3a3d46;
+      border-radius:9px;padding:9px;box-shadow:0 8px 28px #000a;
+      overflow-y:auto;scrollbar-width:thin;scrollbar-color:#555 transparent
+    }
+    .slide-panel.open{display:block}
+    .slide-panel-head{position:sticky;top:-9px;background:#111319;padding:3px 0 9px;
+      display:flex;align-items:center;justify-content:space-between;z-index:1}
+    .slide-thumb{width:100%;display:block;margin:0 0 9px;padding:6px;
+      background:#1b1e26;border:1px solid #3b3e48;border-radius:7px;text-align:center}
+    .slide-thumb.active{border:2px solid #a78bfa;background:#28213a;padding:5px}
+    .slide-thumb canvas{display:block;width:100%;height:auto;max-height:170px;
+      object-fit:contain;background:white;border-radius:2px}
+    .slide-thumb span{display:block;margin-top:5px;font-size:10px;color:#cbd5e1}
+    @media(max-width:850px){
+      .sidebar{width:180px;min-width:180px}
+      .sheet-wrap{min-width:0;width:100%}
+      .toolbar button{font-size:11px;padding:4px 6px}
+      .stage{padding-left:6px;padding-right:6px}
+      #pages{width:100%;min-width:100%}
+    }
+    @page{
+      size:A4 portrait;
+      margin:0;
+    }
+    @media print{
+      html,body,.stage,.sheet-wrap,.sheet{
+        -webkit-print-color-adjust:exact!important;
+        print-color-adjust:exact!important;
+      }
+      html,body{width:210mm;height:auto;margin:0;padding:0}
+      body{overflow:visible;background:#fff}
+      .app{height:auto;display:block}
+      .sidebar,.toolbar,.subbar,.camera-float,.view-toggle{display:none!important}
+      .workspace{display:block;width:210mm}
+      .stage{display:block;overflow:visible;width:210mm;background:#fff;padding:0;margin:0}
+      #pages{display:block;width:210mm;min-width:0;margin:0;padding:0}
+      .sheet-wrap{
+        display:block;width:210mm!important;min-width:210mm!important;
+        height:297mm!important;min-height:297mm!important;max-height:297mm!important;
+        margin:0!important;padding:0!important;box-shadow:none;overflow:hidden;
+        position:relative;transform:none!important;break-after:page;page-break-after:always;
+      }
+      .sheet-wrap:last-child{break-after:auto;page-break-after:auto}
+      .sheet{width:100%;height:100%;inset:0;overflow:hidden}
+      .sheet canvas{width:100%;height:100%}
+      .page-tag{display:none!important}
+    }
+  </style>
+</head>
+<body>
+  <button class="view-toggle" id="sidebarToggle" title="Hide or show left sidebar">☰ Sidebar</button>
+  <button class="view-toggle" id="toolbarToggle" title="Hide or show upper toolbar">▤ Toolbar</button>
+
+  <section id="fjmcAuthGate">
+    <div id="fjmcAuthCard">
+      <h2>FJMC Teaching Board</h2>
+      <p id="fjmcAuthMessage">Teacher access ke liye apne authorized Gmail account se login karein.</p>
+      <button id="fjmcGoogleLogin">Continue with Google</button>
+      <div id="fjmcAuthStatus" role="status"></div>
+    </div>
+  </section>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">Teaching Board</div>
+
+      <div class="section">BOARD</div>
+      <div class="themes" id="themes"></div>
+
+      <div class="small">
+        Custom board colour
+        <input id="boardColor" type="color" value="#ffffff"
+          style="float:right;width:30px;height:22px;border:0;background:none">
+      </div>
+
+      <div class="small">Line gap <span id="gapVal" style="float:right">30px</span></div>
+      <input id="gap" class="range" type="range" min="18" max="60" value="30">
+
+      <div class="section">TOOLS</div>
+      <button id="cursor" style="width:100%;text-align:left">
+        ⌖ Cursor Off <span style="float:right;color:#f66">●</span>
+      </button>
+      <div class="small">Cursor size</div>
+      <input class="range" type="range" min="1" max="30" value="8">
+
+      <div class="section">MARKERS</div>
+      <div class="swatchbox">
+        <div class="small">Ink colour <span id="hex" style="float:right">#111827</span></div>
+        <div class="swatchgrid" id="colors"></div>
+        <input id="customInk" type="color" value="#111827"
+          style="width:25px;height:24px;padding:0;margin-top:6px;border:0;background:none">
+      </div>
+
+      <div class="tool-list" id="tools"></div>
+
+      <div class="small">Size <span id="sizeLabel" style="float:right">3px</span></div>
+      <input id="size" class="range" type="range" min="1" max="50" value="3">
+
+      <div class="small">Laser duration <span id="laserLabel" style="float:right">2 sec</span></div>
+      <input id="laserDuration" class="range" type="range" min="1" max="15" value="2">
+
+      <div class="section">RECORDING</div>
+      <div class="record">
+        <div class="row">
+          <button id="fullMode">▣ Full Board</button>
+          <button id="micTest">♩ Mic</button>
+        </div>
+        <p>Board + camera + selected mic voice; no system/media audio</p>
+        <p>For USB-C / Digitek mic, choose it below and test it before recording.</p>
+
+        <div class="small">
+          MIC INPUT
+          <button id="rescan">Rescan</button>
+        </div>
+        <select id="mic">
+          <option value="">Choose a microphone</option>
+        </select>
+
+        <div id="micStatus">Selected: No microphone selected</div>
+        <button id="saveMic" style="width:100%;margin-top:7px;color:#4ade80">💾 Save selected mic</button>
+        <div id="savedMicStatus" style="margin-top:6px;color:#fbbf24">Saved mic: None — save a mic before recording or going live</div>
+        <button id="testMic" style="width:100%;margin-top:7px">Test selected mic</button>
+
+        <div id="status" style="color:#4ade80;margin-top:8px">● Ready</div>
+        <button id="record" style="width:100%;margin-top:8px">🔴 Record Board</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="toolbar">
+        <button id="undo">← Undo</button>
+        <button id="clear" style="color:#fbbf24">Clear</button>
+        <button id="camToggle" style="color:#38bdf8">Show Cam</button>
+        <button id="chatToggle">💬 Chat</button>
+        <button id="openFile" style="color:#fbbf24">Open File</button>
+        <button id="slidesToggle" style="color:#a78bfa">▤ Slides</button>
+        <button id="files">Files</button>
+        <button id="live" style="color:#c084fc">Go Live</button>
+        <button id="dpp" style="color:#fbbf24">DPP</button>
+        <button id="students" style="color:#2dd4bf">Students</button>
+        <button id="full">Fullscreen</button>
+        <button id="comfort">Eye Comfort</button>
+        <button id="export" style="color:#38bdf8">Export PDF</button>
+        <button id="topRecord">🔴 Record</button>
+        <button id="pauseRecord" style="display:none">⏸ Pause Recording</button>
+        <div class="spacer"></div>
+        <div class="palrow" id="topColors"></div>
+      </div>
+
+      <div class="subbar">
+        <button id="prev">‹</button>
+        <span id="pageLabel">Page 1 / 1</span>
+        <select id="pageSelect" aria-label="Go to page" style="min-width:110px"></select>
+        <button id="next">›</button>
+        <button id="newPage" style="color:#4ade80">+ New Page</button>
+        <button id="deletePage" style="color:#fb7185">Delete Page</button>
+        <button id="deleteAllPages" style="color:#fb7185">Delete All Pages</button>
+        <div class="spacer"></div>
+        <select id="paper">
+          <option value="lined">Notebook Lines</option>
+          <option value="blank">Plain Board (no lines)</option>
+          <option value="grid">Grid</option>
+          <option value="dotted">Dots</option>
+        </select>
+        <button id="minus">−</button>
+        <span id="zoomLabel">100%</span>
+        <button id="plus">+</button>
+        <button id="lock">🔓 Lock</button>
+      </div>
+
+      <section class="stage" id="stage">
+        <div id="pages"></div>
+      </section>
+      <aside class="slide-panel" id="slidePanel" aria-label="Slide thumbnails">
+        <div class="slide-panel-head"><b>Slides</b><button id="closeSlides" title="Close slides">×</button></div>
+        <div id="slideThumbList"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="camera-float rect" id="cameraBox">
+    <div class="cam-bar">
+      <button id="shape" title="Change camera shape">▭</button>
+      <button id="mirror" title="Mirror camera">↔</button>
+      <button id="camSmaller" title="Make camera smaller" aria-label="Make camera smaller">−</button>
+      <button id="camSize" title="Make camera bigger" aria-label="Make camera bigger">＋</button>
+      <button id="camClose" title="Close camera">×</button>
+    </div>
+    <video id="cameraVideo" autoplay muted playsinline></video>
+    <span class="corner" id="resize"></span>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <h3 id="modalTitle"></h3>
+      <div id="modalBody"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button id="modalClose">Cancel</button>
+        <button id="modalOK" class="active">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-panel" id="chat">
+    <b id="chatTitle">Class chat</b>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="chat-compose">
+      <input id="chatInput" placeholder="Ask a question…">
+      <button id="sendChat">Send</button>
+    </div>
+  </div>
+
+  <div class="student-screen" id="studentScreen">
+    <div class="student-top">
+      <b>Teaching Board — Live class</b>
+      <div class="spacer"></div>
+      <button id="raise">✋ Raise hand</button>
+      <button id="askMic">🎙 Ask to speak</button>
+      <button id="studentMicToggle" disabled>Mic Off</button>
+      <button id="studentChat">💬 Chat</button>
+      <button id="studentZoomOut" title="Zoom out">−</button>
+      <button id="studentZoomReset" title="Fit full board">Fit</button>
+      <button id="studentZoomIn" title="Zoom in">+</button>
+      <button id="studentFull">⛶ Exit Fullscreen</button>
+      <button id="leave">Leave</button>
+    </div>
+    <video class="student-video-bg" id="studentVideoBg" autoplay playsinline muted aria-hidden="true"></video>
+    <video class="student-video" id="studentVideo" autoplay playsinline muted></video>
+    <div id="liveViewerStatus" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#181a20;color:#fff;padding:12px 18px;border-radius:10px;z-index:2;text-align:center">Connecting to teacher…</div>
+  </div>
+
+  <input id="fileInput" type="file" accept="image/*,.txt,.md,application/pdf" hidden>
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const PAGE_W = 1700;
+      const PAGE_H = 2400;
+      const PDF_CACHE_LIMIT = 3;
+      const RECORD_CAPTURE_WIDTH = 1280;
+      const RECORD_CAPTURE_HEIGHT = 720;
+      const RECORD_FPS = 18;
+
+      const colors = [
+        '#111827','#4b5563','#fff','#ef4444','#3b82f6','#22c55e',
+        '#f97316','#a855f7','#eab308','#ec4899','#06b6d4','#f59e0b'
+      ];
+
+      const themeDefs = [
+        ['White','#fff','#d8e1ee','lined'],
+        ['Lined','#fff','#cad6e5','lined'],
+        ['Plain','#fff','#fff','blank'],
+        ['Sepia','#f3e7cf','#d9c8a9','lined'],
+        ['Dark','#15171c','#343a46','lined'],
+        ['Dark Grid','#10131b','#282f40','grid'],
+        ['Green','#e9f4e9','#bfd8bf','lined']
+      ];
+
+      const toolDefs = [
+        ['Laser Pointer','Fading laser','#ff1744'],
+        ['Soft Brush','Soft brush effect','#f97316'],
+        ['Ink Flow','Smooth ink','#06b6d4'],
+        ['Neon Glow','Glowing effect','#ec4899'],
+        ['Writing Marker','Broad marker','#f59e0b'],
+        ['Auto Smooth','Smooth handwriting','#94a3b8'],
+        ['Gel Pen','Gel pen effect','#fb7185'],
+        ['Sketch Pen','Pencil-like effect','#fb923c'],
+        ['Soft Marker','Soft broad marker','#4ade80'],
+        ['Writing Pen','Normal handwriting','#60a5fa'],
+        ['Fountain Pen','Fountain pen effect','#e879f9'],
+        ['Calligraphy','Calligraphy effect','#facc15'],
+        ['Eraser','Erase ink','#6b7280']
+      ];
+
+      const $ = (selector) => document.querySelector(selector);
+
+      // Browser-level voice cleanup: reduce acoustic echo, steady volume and suppress
+      // steady background noise where the device/browser supports these constraints.
+      function cleanVoiceConstraints(deviceId = '') {
+        return {
+          ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+          echoCancellation: { ideal: true },
+          noiseSuppression: { ideal: true },
+          autoGainControl: { ideal: true },
+          channelCount: { ideal: 1 }
+        };
+      }
+
+      let pages = [newPage()];
+      let current = 0;
+      let ink = '#111827';
+      let tool = 'Auto Smooth';
+      let size = 3;
+      let zoom = 100;
+      let locked = false;
+      let cursor = false;
+      const boardPointer = { visible: false, x: 0, y: 0, diameter: 12, eraser: false };
+      const boardPointerPreview = document.createElement('div');
+      boardPointerPreview.id = 'boardPointerPreview';
+      document.body.appendChild(boardPointerPreview);
+
+      function updateBoardPointer(event, canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const inside = event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom;
+        if (!inside) {
+          boardPointer.visible = false;
+          boardPointerPreview.style.display = 'none';
+          return;
+        }
+        const erasing = tool === 'Eraser';
+        const effectiveWidth = erasing ? Math.max(8, size) :
+          size * ({'Soft Brush':2,'Writing Marker':2.2,'Soft Marker':2.2,'Calligraphy':1.8,'Fountain Pen':1.5}[tool] || 1);
+        const canvasScale = rect.width / Math.max(1, canvas.width);
+        const diameter = Math.max(5, effectiveWidth * canvasScale);
+        boardPointer.canvasScale = canvasScale;
+        boardPointer.visible = true;
+        boardPointer.x = event.clientX;
+        boardPointer.y = event.clientY;
+        boardPointer.diameter = diameter;
+        boardPointer.eraser = erasing;
+        boardPointerPreview.style.display = 'block';
+        boardPointerPreview.style.left = event.clientX + 'px';
+        boardPointerPreview.style.top = event.clientY + 'px';
+        boardPointerPreview.style.width = diameter + 'px';
+        boardPointerPreview.style.height = diameter + 'px';
+        boardPointerPreview.classList.toggle('eraser', erasing);
+      }
+      let cameraStream = null;
+      let recorder = null;
+      let recording = false;
+      let savedMicId = localStorage.getItem('fjmcSavedMicId') || '';
+      let peer = null;
+      let roomId = null;
+      let connections = [];
+      let liveStream = null;
+      let liveComposite = null;
+      let studentPeer = null;
+      let teacherConn = null;
+      let studentMic = null;
+      let studentMicAllowed = false;
+      let studentMicEnabled = false;
+      let studentEmail = '';
+      let teacherMicAudio = null;
+      let teacherAudioStream = null;
+      const teacherStreamedStudents = new Set();
+      let chatLocked = false;
+      let camShape = 0;
+      let laserDuration = 2;
+      let drawFrame = 0;
+      const pdfImageCache = new Map();
+      const pdfRenderCache = new Map();
+      const pdfDocs = new Map();
+      const BOARD_DB_NAME = 'FJMC_TeachingBoard_DB';
+      const BOARD_STORE = 'savedBoards';
+      let saveTimer = 0;
+      let boardDbPromise = null;
+
+      function openBoardDB() {
+        if (boardDbPromise) return boardDbPromise;
+        boardDbPromise = new Promise((resolve, reject) => {
+          const request = indexedDB.open(BOARD_DB_NAME, 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains(BOARD_STORE)) db.createObjectStore(BOARD_STORE);
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        return boardDbPromise;
+      }
+
+      async function persistBoard() {
+        try {
+          const savedPages = pages.map((page, index) => {
+            const copy = { ...page, strokes: (page.strokes || []).map(stroke => ({
+              ...stroke, points: (stroke.points || []).map(point => ({ x: point.x, y: point.y }))
+            })) };
+            // PDF canvases are converted once, after their page has rendered.
+            // Do not synchronously re-encode every PDF page after each pen stroke.
+            if (page.pdfImage) {
+              copy.pdfImage = page.pdfImage;
+              copy.pdfKey = null;
+              copy.pdfPage = null;
+            }
+            return copy;
+          });
+          const db = await openBoardDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(BOARD_STORE, 'readwrite');
+            tx.objectStore(BOARD_STORE).put({ pages: savedPages, current, zoom, savedAt: Date.now() }, 'main');
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
+          });
+          const status = $('#status');
+          if (status && !recording) status.textContent = '● Saved on this device';
+        } catch (error) {
+          console.warn('Board auto-save failed:', error);
+          toast('Auto-save storage unavailable. Export a board backup.');
+        }
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => persistBoard(), 2200);
+      }
+
+      async function restoreBoard() {
+        try {
+          const db = await openBoardDB();
+          const saved = await new Promise((resolve, reject) => {
+            const request = db.transaction(BOARD_STORE, 'readonly').objectStore(BOARD_STORE).get('main');
+            request.onsuccess = () => resolve(request.result || null);
+            request.onerror = () => reject(request.error);
+          });
+          if (saved && Array.isArray(saved.pages) && saved.pages.length) {
+            pages = saved.pages.map(page => ({
+              ...newPage(), ...page,
+              pdfKey: null, pdfPage: null,
+              strokes: Array.isArray(page.strokes) ? page.strokes : []
+            }));
+            current = Math.max(0, Math.min(saved.current || 0, pages.length - 1));
+            zoom = Math.max(50, Math.min(200, saved.zoom || 100));
+            $('#zoomLabel').textContent = zoom + '%';
+            toast('Previous board restored');
+          }
+        } catch (error) {
+          console.warn('Board restore failed:', error);
+        }
+      }
+
+      function newPage() {
+        return {
+          strokes: [],
+          paper: 'lined',
+          bg: '#fff',
+          rule: '#d8e1ee',
+          pdfImage: null,
+          imageData: null,
+          pdfKey: null,
+          pdfPage: null,
+          boardWidth: PAGE_W,
+          boardHeight: PAGE_H
+        };
+      }
+
+      function toast(message) {
+        const node = $('#toast');
+        node.textContent = message;
+        node.classList.add('show');
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => node.classList.remove('show'), 2600);
+      }
+
+      function modal(title, html, ok = 'OK', callback) {
+        $('#modalTitle').textContent = title;
+        $('#modalBody').innerHTML = html;
+        $('#modal').classList.add('open');
+        $('#modalOK').textContent = ok;
+        $('#modalOK').onclick = () => {
+          if (callback) callback();
+          $('#modal').classList.remove('open');
+        };
+        $('#modalClose').onclick = () => $('#modal').classList.remove('open');
+      }
+
+      const pagesEl = $('#pages');
+
+      function getPdfRenderRatio() {
+        // Limit PDF raster work on tablets; writing stays on its own lightweight canvas.
+        return Math.min(1.15, Math.max(0.85, (zoom / 100) * Math.min(window.devicePixelRatio || 1, 1.25) * 0.85));
+      }
+
+      function rememberPdfRender(key, canvas) {
+        if (pdfRenderCache.has(key)) pdfRenderCache.delete(key);
+        pdfRenderCache.set(key, canvas);
+        while (pdfRenderCache.size > PDF_CACHE_LIMIT) {
+          pdfRenderCache.delete(pdfRenderCache.keys().next().value);
+        }
+      }
+
+      let pdfPageRenderQueue = Promise.resolve();
+
+      async function drawPdfPage(pageIndex, canvas) {
+        const page = pages[pageIndex];
+        if (!page || !canvas) return;
+
+        if (page.pdfImage) {
+          let image = pdfImageCache.get(page.pdfImage);
+          if (!image) {
+            image = new Image();
+            image.decoding = 'async';
+            pdfImageCache.set(page.pdfImage, image);
+            image.src = page.pdfImage;
+          }
+          // Wait for the saved PDF page image before completing its render task.
+          // This prevents later pages from remaining blank while the user scrolls.
+          if (!image.complete || !image.naturalWidth) {
+            await new Promise((resolve) => {
+              if (image.complete && image.naturalWidth) return resolve();
+              image.onload = resolve;
+              image.onerror = resolve;
+            });
+          }
+          if (!canvas.isConnected || !image.naturalWidth) return;
+          const pageWidth = page.boardWidth || PAGE_W;
+          const pageHeight = page.boardHeight || PAGE_H;
+          if (canvas.width !== pageWidth) canvas.width = pageWidth;
+          if (canvas.height !== pageHeight) canvas.height = pageHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          return;
+        }
+
+        if (!page.pdfKey || !page.pdfPage) {
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+
+        const doc = pdfDocs.get(page.pdfKey);
+        if (!doc) return;
+
+        const ratio = getPdfRenderRatio();
+        const cacheKey = `${page.pdfKey}:${page.pdfPage}:${ratio}`;
+        const cached = pdfRenderCache.get(cacheKey);
+
+        if (cached) {
+          canvas.width = cached.width;
+          canvas.height = cached.height;
+          canvas.getContext('2d').drawImage(cached, 0, 0);
+          if (!page.pdfImage && !recording) {
+            try { page.pdfImage = canvas.toDataURL('image/jpeg', 0.72); } catch (_) {}
+            scheduleSave();
+          }
+          return;
+        }
+
+        try {
+          const pdfPage = await doc.getPage(page.pdfPage);
+          const baseViewport = pdfPage.getViewport({ scale: 1 });
+          const pageWidth = page.boardWidth || PAGE_W;
+          const pageHeight = page.boardHeight || PAGE_H;
+          const fitScale = pageWidth / baseViewport.width;
+          const viewport = pdfPage.getViewport({ scale: fitScale * ratio });
+
+          const output = document.createElement('canvas');
+          output.width = Math.ceil(pageWidth * ratio);
+          output.height = Math.ceil(pageHeight * ratio);
+
+          const ctx = output.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, output.width, output.height);
+
+          const offsetX = (output.width - viewport.width) / 2;
+          const offsetY = (output.height - viewport.height) / 2;
+
+          await pdfPage.render({
+            canvasContext: ctx,
+            viewport,
+            transform: [1, 0, 0, 1, offsetX, offsetY]
+          }).promise;
+
+          rememberPdfRender(cacheKey, output);
+
+          if (!canvas.isConnected) return;
+          canvas.width = output.width;
+          canvas.height = output.height;
+          canvas.getContext('2d').drawImage(output, 0, 0);
+          if (pages[pageIndex] && !recording) {
+            try { pages[pageIndex].pdfImage = canvas.toDataURL('image/jpeg', 0.72); } catch (_) {}
+            scheduleSave();
+          }
+        } catch (error) {
+          console.error('PDF render failed:', error);
+        }
+      }
+
+      function updatePageControls() {
+        const pageSelect = $('#pageSelect');
+        if (pageSelect) {
+          const options = Array.from(pageSelect.options).map((option) => option.value);
+          if (options.length !== pages.length) {
+            pageSelect.innerHTML = pages.map((_, index) => `<option value="${index}">Page ${index + 1}</option>`).join('');
+          }
+          pageSelect.value = String(current);
+        }
+
+        $('#pageLabel').textContent = `Page ${current + 1} / ${pages.length}`;
+        $('#paper').value = pages[current].paper;
+      }
+
+      function updateSlideThumbnails() {
+        const list = $('#slideThumbList');
+        if (!list) return;
+        list.innerHTML = '';
+        pages.forEach((page, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'slide-thumb' + (index === current ? ' active' : '');
+          button.title = `Open page ${index + 1}`;
+          const preview = document.createElement('canvas');
+          preview.width = 170;
+          preview.height = Math.max(80, Math.round(170 * (page.boardHeight || PAGE_H) / (page.boardWidth || PAGE_W)));
+          const ctx = preview.getContext('2d');
+          ctx.fillStyle = page.bg || '#fff';
+          ctx.fillRect(0, 0, preview.width, preview.height);
+          const pdfCanvas = pagesEl.querySelector(`canvas[data-pdf-page="${index}"]`);
+          const inkCanvas = pagesEl.querySelector(`canvas[data-page="${index}"]`);
+          if (pdfCanvas && pdfCanvas.width && pdfCanvas.height) {
+            ctx.drawImage(pdfCanvas, 0, 0, preview.width, preview.height);
+          } else if (page.paper !== 'blank') {
+            ctx.strokeStyle = page.rule || '#d8e1ee';
+            ctx.lineWidth = 1;
+            for (let y = 18; y < preview.height; y += 12) {
+              ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(preview.width, y); ctx.stroke();
+            }
+          }
+          if (inkCanvas && inkCanvas.width && inkCanvas.height) {
+            ctx.drawImage(inkCanvas, 0, 0, preview.width, preview.height);
+          }
+          button.append(preview);
+          const label = document.createElement('span');
+          label.textContent = `Page ${index + 1}`;
+          button.append(label);
+          button.addEventListener('click', () => {
+            goToPage(index, true);
+            updateSlideThumbnails();
+          });
+          list.append(button);
+        });
+      }
+
+      $('#slidesToggle').onclick = () => {
+        $('#slidePanel').classList.toggle('open');
+        if ($('#slidePanel').classList.contains('open')) updateSlideThumbnails();
+      };
+      $('#closeSlides').onclick = () => $('#slidePanel').classList.remove('open');
+
+      function goToPage(index, scroll = true) {
+        current = Math.max(0, Math.min(index, pages.length - 1));
+        updatePageControls();
+
+        if (!scroll) return;
+
+        const stage = $('#stage');
+        const wrap = pagesEl.children[current];
+        if (!stage || !wrap) return;
+
+        const stageTop = stage.getBoundingClientRect().top;
+        const pageTop = wrap.getBoundingClientRect().top;
+        stage.scrollTo({
+          top: stage.scrollTop + pageTop - stageTop - 60,
+          behavior: 'smooth'
+        });
+      }
+
+      let pageScrollSyncFrame = 0;
+
+      $('#stage').addEventListener('scroll', () => {
+        if (pageScrollSyncFrame) return;
+
+        pageScrollSyncFrame = requestAnimationFrame(() => {
+          pageScrollSyncFrame = 0;
+
+          const stage = $('#stage');
+          if (!stage) return;
+
+          const stageCenter = stage.getBoundingClientRect().top + stage.clientHeight / 2;
+          let closest = current;
+          let closestDistance = Infinity;
+
+          Array.from(pagesEl.children).forEach((wrap, index) => {
+            const rect = wrap.getBoundingClientRect();
+            const distance = Math.abs((rect.top + rect.height / 2) - stageCenter);
+            if (distance < closestDistance) {
+              closestDistance = distance;
+              closest = index;
+            }
+          });
+
+          if (closest !== current) {
+            current = closest;
+            updatePageControls();
+            if ($('#slidePanel').classList.contains('open')) updateSlideThumbnails();
+            scheduleSave();
+          }
+        });
+      });
+
+      $('#pageSelect').onchange = (event) => {
+        goToPage(Number(event.target.value), true);
+      };
+
+      function canvasIsAvailable(canvas) {
+        return !!canvas && canvas.isConnected;
+      }
+
+      // Two-finger touch is reserved for zoom/scroll and must never create ink.
+      const stageTouchArea = $('#stage');
+      let pinchState = null;
+      let multiTouchDrawingBlocked = false;
+      stageTouchArea.addEventListener('touchstart', (event) => {
+        if (event.touches.length >= 2) {
+          multiTouchDrawingBlocked = true;
+          // Cancel any in-progress touch stroke immediately.
+          const activeCanvas = document.activeElement;
+          stageTouchArea.querySelectorAll('canvas[data-page]').forEach((canvas) => {
+            canvas.dispatchEvent(new PointerEvent('pointercancel', {
+              bubbles: true, pointerType: 'touch'
+            }));
+          });
+          const a = event.touches[0], b = event.touches[1];
+          const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+          pinchState = { distance, zoomStart: zoom, zoomCurrent: zoom };
+          event.preventDefault();
+        }
+      }, { passive: false });
+      stageTouchArea.addEventListener('touchmove', (event) => {
+        if (!pinchState || event.touches.length < 2) return;
+        event.preventDefault();
+        const a = event.touches[0], b = event.touches[1];
+        const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        const nextZoom = Math.max(50, Math.min(200,
+          Math.round(pinchState.zoomStart * distance / pinchState.distance)));
+        pinchState.zoomCurrent = nextZoom;
+        pagesEl.style.transform = `scale(${nextZoom / pinchState.zoomStart})`;
+        pagesEl.style.transformOrigin = 'top center';
+      }, { passive: false });
+      const finishPinch = (event) => {
+        if (event.touches && event.touches.length >= 2) return;
+        if (pinchState) {
+          zoom = pinchState.zoomCurrent;
+          pinchState = null;
+          pagesEl.style.transform = '';
+          $('#zoomLabel').textContent = zoom + '%';
+          render();
+          scheduleSave();
+        }
+        if (!event.touches || event.touches.length === 0) multiTouchDrawingBlocked = false;
+      };
+      stageTouchArea.addEventListener('touchend', finishPinch, { passive: true });
+      stageTouchArea.addEventListener('touchcancel', finishPinch, { passive: true });
+
+      function render() {
+        const stage = $('#stage');
+        const oldScrollTop = stage.scrollTop;
+        const oldScrollLeft = stage.scrollLeft;
+        pagesEl.innerHTML = '';
+
+        const sharedScale = Math.max(0.5, Math.min(2, zoom / 100));
+        const availableWidth = Math.max(260, (stage.clientWidth || window.innerWidth) - 32);
+        // Continuous PDF-style layout: all pages share a consistent width.
+        // Scroll freely through partial pages; no page snapping or viewport-height fitting.
+        const sharedBaseWidth = Math.min(availableWidth, 850);
+        const sharedPageWidth = sharedBaseWidth * sharedScale;
+        pagesEl.style.width = 'max-content';
+        pagesEl.style.minWidth = '100%';
+
+        pages.forEach((page, index) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'sheet-wrap';
+          wrap.style.width = `${sharedPageWidth}px`;
+          wrap.style.minWidth = `${sharedPageWidth}px`;
+          const pageWidth = page.boardWidth || PAGE_W;
+          const pageHeight = page.boardHeight || PAGE_H;
+          const sharedPageHeight = sharedPageWidth * pageHeight / pageWidth;
+          wrap.style.height = `${sharedPageHeight}px`;
+          wrap.style.flex = '0 0 auto';
+          wrap.style.transform = 'none';
+          wrap.style.marginBottom = '18px';
+
+          const tag = document.createElement('div');
+          tag.className = 'page-tag';
+          tag.textContent = `Page ${index + 1}`;
+
+          const sheet = document.createElement('div');
+          const paperClass = page.paper === 'blank' ? 'blank'
+            : page.paper === 'grid' ? 'grid'
+            : page.paper === 'dotted' ? 'dotted' : '';
+          sheet.className = 'sheet ' + paperClass;
+          sheet.style.setProperty('--rule', page.rule || '#d8e1ee');
+          sheet.style.setProperty('--gap', $('#gap').value + 'px');
+          sheet.style.backgroundColor = page.bg || '#fff';
+
+          const pdfCanvas = document.createElement('canvas');
+          pdfCanvas.dataset.pdfPage = index;
+          pdfCanvas.width = pageWidth;
+          pdfCanvas.height = pageHeight;
+
+          const inkCanvas = document.createElement('canvas');
+          inkCanvas.dataset.page = index;
+          inkCanvas.width = pageWidth;
+          inkCanvas.height = pageHeight;
+          inkCanvas.style.pointerEvents = 'auto';
+          inkCanvas.style.touchAction = 'none';
+          inkCanvas.style.position = 'absolute';
+          inkCanvas.style.inset = '0';
+          inkCanvas.style.width = '100%';
+          inkCanvas.style.height = '100%';
+          inkCanvas.style.zIndex = '5';
+          inkCanvas.style.pointerEvents = 'auto';
+          inkCanvas.style.touchAction = 'none';
+          inkCanvas.getContext('2d', { alpha: true, desynchronized: true });
+
+          sheet.append(pdfCanvas, inkCanvas);
+          wrap.append(tag, sheet);
+          pagesEl.appendChild(wrap);
+
+          // Keep drawing canvases responsive; PDF background rendering is queued
+          // below with pages closest to the current viewport first.
+          draw(index);
+          attach(inkCanvas);
+        });
+
+        // Render the current and neighbouring pages first so scrolling between
+        // page portions never waits behind a long PDF's distant pages.
+        const pdfCanvases = Array.from(pagesEl.querySelectorAll('canvas[data-pdf-page]'));
+        const renderOrder = pdfCanvases.map((canvas, index) => index)
+          .sort((a, b) => Math.abs(a - current) - Math.abs(b - current));
+        renderOrder.forEach(index => {
+          const canvas = pdfCanvases[index];
+          pdfPageRenderQueue = pdfPageRenderQueue
+            .then(() => {
+              if (canvasIsAvailable(canvas)) return drawPdfPage(index, canvas);
+            })
+            .catch(error => console.warn('Queued PDF page render failed:', error));
+        });
+
+        pdfPageRenderQueue.then(() => {
+          scheduleSave();
+          updateSlideThumbnails();
+        }).catch(error => {
+          console.warn('PDF render queue did not complete:', error);
+        });
+        updateSlideThumbnails();
+
+        updatePageControls();
+        requestAnimationFrame(() => {
+          stage.scrollTop = oldScrollTop;
+          stage.scrollLeft = oldScrollLeft;
+        });
+      }
+
+      function drawSmoothPath(ctx, points) {
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+
+        if (points.length < 3) {
+          for (let i = 1; i < points.length; i++) {
+            ctx.lineTo(points[i].x, points[i].y);
+          }
+          return;
+        }
+
+        for (let i = 1; i < points.length - 1; i++) {
+          const midX = (points[i].x + points[i + 1].x) / 2;
+          const midY = (points[i].y + points[i + 1].y) / 2;
+          ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+        }
+
+        const last = points[points.length - 1];
+        ctx.lineTo(last.x, last.y);
+      }
+
+
+
+      // Reading-Comfort original marker rendering engine (adapted only for tool labels).
+function readingComfortResetCtx(a,t){a.strokeStyle=t,a.fillStyle=t,a.shadowColor="transparent",a.shadowBlur=0,a.globalCompositeOperation="source-over",a.globalAlpha=1,a.setLineDash([])}
+function readingComfortSmoothPath(a,t){if(t.length<2){a.beginPath(),a.arc(t[0].x,t[0].y,a.lineWidth/2,0,Math.PI*2),a.fill();return}a.beginPath(),a.moveTo(t[0].x,t[0].y);for(let e=1;e<t.length-1;e++){const i=(t[e].x+t[e+1].x)/2,r=(t[e].y+t[e+1].y)/2;a.quadraticCurveTo(t[e].x,t[e].y,i,r)}a.lineTo(t[t.length-1].x,t[t.length-1].y),a.stroke()}
+function readingComfortDrawStroke(a,t){const{tool:e,color:i,size:r,points:o}=t;if(o.length!==0)if(readingComfortResetCtx(a,i),e==="eraser")a.save(),a.strokeStyle="rgba(0,0,0,1)",a.globalCompositeOperation="destination-out",a.lineWidth=r*5,a.lineCap="round",a.lineJoin="round",readingComfortSmoothPath(a,o),a.restore();else if(e==="marker")a.lineWidth=r*3,a.lineCap="square",a.lineJoin="bevel",a.globalAlpha=.92,readingComfortSmoothPath(a,o);else if(e==="smoothmarker")a.lineWidth=r*2.2,a.lineCap="round",a.lineJoin="round",a.globalAlpha=.84,readingComfortSmoothPath(a,o);else if(e==="gel")a.lineWidth=r,a.lineCap="round",a.lineJoin="round",a.shadowColor=i,a.shadowBlur=r*1.5,readingComfortSmoothPath(a,o);else if(e==="autosmooth")a.lineWidth=r,a.lineCap="round",a.lineJoin="round",a.globalAlpha=.95,readingComfortSmoothPath(a,o);else if(e==="sketch"){a.lineWidth=r*1.2,a.lineCap="round",a.lineJoin="round",a.globalAlpha=.85,a.beginPath(),a.moveTo(o[0].x,o[0].y);for(let c=1;c<o.length;c++){const u=o[c].x%3-1.5,d=o[c].y%3-1.5;a.lineTo(o[c].x+u,o[c].y+d)}a.stroke()}else if(e==="writing"){if(a.lineCap="round",a.lineJoin="round",o.length<2){a.lineWidth=r,a.beginPath(),a.arc(o[0].x,o[0].y,r/2,0,Math.PI*2),a.fill();return}for(let c=1;c<o.length;c++){const u=o[c-1],d=o[c],f=d.x-u.x,p=d.y-u.y,m=Math.sqrt(f*f+p*p)||1,y=Math.min(m/10,1);a.lineWidth=r*(.6+.6*(1-y)),a.beginPath(),a.moveTo(u.x,u.y),a.lineTo(d.x,d.y),a.stroke()}}else if(e==="fountain"){if(a.lineCap="round",a.lineJoin="round",a.globalAlpha=.92,o.length<2){a.lineWidth=r*1.5,a.beginPath(),a.arc(o[0].x,o[0].y,r*.75,0,Math.PI*2),a.fill();return}for(let c=1;c<o.length;c++){const u=o[c-1],d=o[c],f=d.x-u.x,p=d.y-u.y,m=Math.sqrt(f*f+p*p)||1,y=Math.abs(p/m),w=u.pressure??.5;a.lineWidth=Math.max(.5,r*(.5+1.5*y)*(.7+.6*w)),a.beginPath(),a.moveTo(u.x,u.y),a.lineTo(d.x,d.y),a.stroke()}}else if(e==="calligraphy"){if(a.lineCap="round",a.lineJoin="round",o.length===1){a.lineWidth=r*1.5,a.beginPath(),a.arc(o[0].x,o[0].y,a.lineWidth/2,0,Math.PI*2),a.fill();return}for(let c=1;c<o.length;c++){const u=o[c-1],d=o[c],f=d.x-u.x,p=d.y-u.y,m=Math.sqrt(f*f+p*p);if(m===0)continue;const y=Math.abs(p/m);a.lineWidth=r*.5+r*2*y,a.beginPath(),a.moveTo(u.x,u.y),a.lineTo(d.x,d.y),a.stroke()}}else if(e==="brush"){if(a.lineCap="round",a.lineJoin="round",o.length<2){a.lineWidth=r*2,a.beginPath(),a.arc(o[0].x,o[0].y,r,0,Math.PI*2),a.fill();return}const c=o.length;for(let u=1;u<c;u++){const d=o[u-1],f=o[u],p=f.x-d.x,m=f.y-d.y,y=Math.sqrt(p*p+m*m)||1,w=Math.min(y/14,1),A=d.pressure??.5,S=u/c,E=Math.min(S*8,1)*Math.min((1-S)*8,1),C=r*2*(.4+.6*A)*(.35+.65*(1-w*.6))*(.25+.75*E);a.lineWidth=Math.max(.5,C),a.globalAlpha=.88,a.beginPath(),a.moveTo(d.x,d.y),a.lineTo(f.x,f.y),a.stroke()}a.globalAlpha=1}else if(e==="inkflow"){if(a.lineCap="round",a.lineJoin="round",o.length<2){a.lineWidth=r*1.5,a.shadowColor=i,a.shadowBlur=r*2,a.beginPath(),a.arc(o[0].x,o[0].y,r*.75,0,Math.PI*2),a.fill(),a.shadowBlur=0;return}const c=o.length;a.globalAlpha=.18,a.lineWidth=r*2.4,a.shadowColor=i,a.shadowBlur=r*3,readingComfortSmoothPath(a,o),a.shadowBlur=0,a.globalAlpha=.95;for(let u=1;u<c;u++){const d=o[u-1],f=o[u],p=f.x-d.x,m=f.y-d.y,y=Math.sqrt(p*p+m*m)||1,w=Math.min(y/10,1),A=d.pressure??.5,S=u/c,E=Math.min(S*6,1)*Math.min((1-S)*6,1);a.lineWidth=Math.max(.5,r*(.5+1*A)*(.5+.5*(1-w))*(.2+.8*E)),a.beginPath(),a.moveTo(d.x,d.y),a.lineTo(f.x,f.y),a.stroke()}a.globalAlpha=1}else e==="neon"?(a.lineCap="round",a.lineJoin="round",a.globalAlpha=.2,a.lineWidth=r*5,a.shadowColor=i,a.shadowBlur=r*10,readingComfortSmoothPath(a,o),a.globalAlpha=.45,a.lineWidth=r*2.5,a.shadowBlur=r*6,readingComfortSmoothPath(a,o),a.globalAlpha=1,a.lineWidth=r*.8,a.strokeStyle="#ffffff",a.shadowColor=i,a.shadowBlur=r*3,readingComfortSmoothPath(a,o),a.strokeStyle=i,a.shadowBlur=0,a.globalAlpha=1):(a.lineWidth=r,a.lineCap="round",a.lineJoin="round",readingComfortSmoothPath(a,o))}
+function readingComfortDrawSegment(a,t,e,i,r,o){if(t.x===e.x&&t.y===e.y)return;readingComfortResetCtx(a,r);const c=e.x-t.x,u=e.y-t.y,d=Math.sqrt(c*c+u*u)||1,f=Math.min(d/14,1),p=t.pressure??.5;if(i==="marker")a.lineWidth=o*3,a.lineCap="square",a.lineJoin="bevel",a.globalAlpha=.92,a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke();else if(i==="smoothmarker")a.lineWidth=o*2.2,a.lineCap="round",a.lineJoin="round",a.globalAlpha=.84,a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke();else if(i==="gel")a.lineWidth=o,a.lineCap="round",a.lineJoin="round",a.shadowColor=r,a.shadowBlur=o*1.5,a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke();else if(i==="autosmooth")a.lineWidth=o,a.lineCap="round",a.lineJoin="round",a.globalAlpha=.95,a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke();else if(i==="sketch"){a.lineWidth=o*1.2,a.lineCap="round",a.lineJoin="round",a.globalAlpha=.85;const m=e.x%3-1.5,y=e.y%3-1.5;a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x+m,e.y+y),a.stroke()}else if(i==="writing"){const m=Math.min(d/10,1);a.lineWidth=o*(.6+.6*(1-m)),a.lineCap="round",a.lineJoin="round",a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke()}else if(i==="fountain"){a.lineCap="round",a.lineJoin="round",a.globalAlpha=.92;const m=Math.abs(u/d);a.lineWidth=Math.max(.5,o*(.5+1.5*m)*(.7+.6*p)),a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke()}else if(i==="calligraphy"){a.lineCap="round",a.lineJoin="round";const m=Math.abs(u/d);a.lineWidth=o*.5+o*2*m,a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke()}else if(i==="brush"){a.lineCap="round",a.lineJoin="round";const m=o*2*(.4+.6*p)*(.35+.65*(1-f*.6));a.lineWidth=Math.max(.5,m),a.globalAlpha=.88,a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke(),a.globalAlpha=1}else if(i==="inkflow"){a.lineCap="round",a.lineJoin="round";const m=Math.min(d/10,1);a.lineWidth=Math.max(.5,o*(.5+1*p)*(.5+.5*(1-m))*.6),a.globalAlpha=.95,a.shadowColor=r,a.shadowBlur=o*3,a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke(),a.shadowBlur=0,a.globalAlpha=1}else i==="neon"?(a.lineCap="round",a.lineJoin="round",a.globalAlpha=.55,a.lineWidth=o*2.2,a.shadowColor=r,a.shadowBlur=o*6,a.strokeStyle=r,a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke(),a.globalAlpha=1,a.lineWidth=o*.8,a.shadowBlur=0,a.strokeStyle="#ffffff",a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke()):(a.lineWidth=o,a.lineCap="round",a.lineJoin="round",a.beginPath(),a.moveTo(t.x,t.y),a.lineTo(e.x,e.y),a.stroke())}
+
+      const readingComfortToolMap = {
+        'Soft Brush': 'brush',
+        'Ink Flow': 'inkflow',
+        'Neon Glow': 'neon',
+        'Writing Marker': 'smoothmarker',
+        'Auto Smooth': 'autosmooth',
+        'Gel Pen': 'gel',
+        'Sketch Pen': 'sketch',
+        'Soft Marker': 'marker',
+        'Writing Pen': 'writing',
+        'Fountain Pen': 'fountain',
+        'Calligraphy': 'calligraphy'
+      };
+
+      function drawReadingComfortStyle(ctx, stroke) {
+        const mappedTool = readingComfortToolMap[stroke.tool];
+        if (!mappedTool) return false;
+        ctx.save();
+        readingComfortDrawStroke(ctx, {
+          tool: mappedTool,
+          color: stroke.color || ink,
+          size: Number(stroke.width) || 3,
+          points: stroke.points
+        });
+        ctx.restore();
+        return true;
+      }
+
+      function drawReadingComfortLiveSegment(ctx, from, to, stroke) {
+        const mappedTool = readingComfortToolMap[stroke.tool];
+        if (!mappedTool) return false;
+        ctx.save();
+        readingComfortDrawSegment(
+          ctx, from, to, mappedTool, stroke.color || ink, Number(stroke.width) || 3
+        );
+        ctx.restore();
+        return true;
+      }
+
+      function draw(i) {
+        const canvas = pagesEl.querySelector(`canvas[data-page="${i}"]`);
+        if (!canvas || !pages[i]) return;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Imported photos are a separate page layer, never mixed into the live ink canvas.
+        const pageImage = pages[i].imageData;
+        if (pageImage) {
+          let cachedImage = pdfImageCache.get(pageImage);
+          if (!cachedImage) {
+            cachedImage = new Image();
+            cachedImage.decoding = 'async';
+            pdfImageCache.set(pageImage, cachedImage);
+            cachedImage.onload = () => { if (canvas.isConnected) draw(i); };
+            cachedImage.src = pageImage;
+          }
+          if (cachedImage.complete && cachedImage.naturalWidth) {
+            ctx.drawImage(cachedImage, 0, 0, canvas.width, canvas.height);
+          }
+        }
+
+        for (const stroke of pages[i].strokes || []) {
+          const points = stroke.points;
+          if (!Array.isArray(points) || points.length === 0) continue;
+
+          const isLaser = stroke.tool === 'Laser Pointer';
+          const remaining = isLaser ? Math.max(0, ((stroke.expiresAt || 0) - Date.now()) / (laserDuration * 1000)) : 1;
+          if (isLaser && remaining <= 0) continue;
+
+          if (drawReadingComfortStyle(ctx, stroke)) continue;
+
+          ctx.save();
+          ctx.globalCompositeOperation = stroke.tool === 'Eraser' ? 'destination-out' : 'source-over';
+          ctx.strokeStyle = stroke.color || ink;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.globalAlpha = 1;
+          ctx.shadowBlur = 0;
+          ctx.setLineDash([]);
+
+          const width = Number(stroke.width) || 3;
+
+          switch (stroke.tool) {
+            case 'Laser Pointer':
+              ctx.lineWidth = width * 1.5;
+              ctx.globalAlpha = 0.9 * remaining;
+              ctx.shadowColor = stroke.color || ink;
+              ctx.shadowBlur = 18;
+              break;
+            case 'Soft Brush':
+              ctx.lineWidth = width * 2.5;
+              ctx.globalAlpha = 0.28;
+              ctx.shadowColor = stroke.color || ink;
+              ctx.shadowBlur = Math.max(3, width * 1.5);
+              break;
+            case 'Ink Flow':
+              ctx.lineWidth = width * 1.25;
+              ctx.globalAlpha = 0.92;
+              break;
+            case 'Neon Glow':
+              ctx.lineWidth = width;
+              ctx.shadowColor = stroke.color || ink;
+              ctx.shadowBlur = 14;
+              ctx.globalAlpha = 0.95;
+              break;
+            case 'Writing Marker':
+              ctx.lineWidth = width * 2.4;
+              ctx.globalAlpha = 0.55;
+              break;
+            case 'Soft Marker':
+              ctx.lineWidth = width * 2.1;
+              ctx.globalAlpha = 0.45;
+              ctx.shadowColor = stroke.color || ink;
+              ctx.shadowBlur = 2;
+              break;
+            case 'Gel Pen':
+              ctx.lineWidth = width * 1.1;
+              ctx.globalAlpha = 0.9;
+              ctx.shadowColor = stroke.color || ink;
+              ctx.shadowBlur = 1.5;
+              break;
+            case 'Sketch Pen':
+              ctx.lineWidth = Math.max(1, width * 0.75);
+              ctx.globalAlpha = 0.76;
+              ctx.setLineDash([1.2, 1.1]);
+              break;
+            case 'Fountain Pen':
+              ctx.lineWidth = width * 1.4;
+              ctx.lineCap = 'square';
+              break;
+            case 'Calligraphy':
+              ctx.lineWidth = width * 1.8;
+              ctx.lineCap = 'square';
+              ctx.globalAlpha = 0.95;
+              break;
+            case 'Eraser':
+              ctx.lineWidth = Math.max(8, width);
+              break;
+            default:
+              ctx.lineWidth = width;
+          }
+
+          if (['Auto Smooth', 'Ink Flow', 'Soft Brush', 'Gel Pen'].includes(stroke.tool)) {
+            drawSmoothPath(ctx, points);
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let n = 1; n < points.length; n++) {
+              ctx.lineTo(points[n].x, points[n].y);
+            }
+          }
+
+          if (points.length === 1) {
+            ctx.beginPath();
+            ctx.arc(points[0].x, points[0].y, Math.max(0.5, ctx.lineWidth / 2), 0, Math.PI * 2);
+          }
+
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      const pendingDraws = new Set();
+
+      function queueDraw(pageIndex) {
+        pendingDraws.add(pageIndex);
+        if (drawFrame) return;
+
+        drawFrame = requestAnimationFrame(() => {
+          drawFrame = 0;
+          for (const index of pendingDraws) draw(index);
+          pendingDraws.clear();
+        });
+      }
+
+      function attach(canvas) {
+        let stroke = null;
+        let activeRect = null;
+        const pageIndex = Number(canvas.dataset.page);
+        const inkContext = canvas.getContext('2d', { alpha: true, desynchronized: true });
+
+        function pointFromEvent(event, rect = activeRect || canvas.getBoundingClientRect()) {
+          if (!rect.width || !rect.height) return { x: 0, y: 0 };
+          return {
+            x: Math.max(0, Math.min(canvas.width, (event.clientX - rect.left) * canvas.width / rect.width)),
+            y: Math.max(0, Math.min(canvas.height, (event.clientY - rect.top) * canvas.height / rect.height))
+          };
+        }
+
+        const startStroke = (event) => {
+          if (locked || cursor || stroke || multiTouchDrawingBlocked) return;
+          if (event.pointerType === 'mouse' && event.button !== 0) return;
+          event.preventDefault();
+          event.stopPropagation();
+          try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
+          activeRect = canvas.getBoundingClientRect();
+          stroke = {
+            color: ink,
+            width: tool === 'Eraser' ? Math.max(8, size) : size,
+            tool,
+            expiresAt: tool === 'Laser Pointer' ? Date.now() + laserDuration * 1000 : 0,
+            points: [pointFromEvent(event)]
+          };
+          pages[pageIndex].strokes.push(stroke);
+
+          // Paint the initial dot once. Subsequent pointer moves paint only new segments.
+          const ctx = inkContext;
+          if (stroke.tool !== 'Laser Pointer' && stroke.tool !== 'Eraser' && drawReadingComfortStyle(ctx, stroke)) return;
+          ctx.save();
+          ctx.globalCompositeOperation = stroke.tool === 'Eraser' ? 'destination-out' : 'source-over';
+          ctx.strokeStyle = stroke.color;
+          ctx.fillStyle = stroke.color;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.globalAlpha = stroke.tool === 'Soft Brush' ? 0.28 : 1;
+          ctx.lineWidth = stroke.tool === 'Eraser' ? Math.max(8, stroke.width) : stroke.width;
+          const p = stroke.points[0];
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.7, ctx.lineWidth / 2), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        const moveStroke = (event) => {
+          if (!stroke) return;
+          event.preventDefault();
+          const coalesced = typeof event.getCoalescedEvents === 'function'
+            ? event.getCoalescedEvents() : [];
+          const samples = coalesced.length ? coalesced : [event];
+          const ctx = inkContext;
+          let previousPoint = stroke.points[stroke.points.length - 1];
+          if (stroke.tool === 'Laser Pointer') stroke.expiresAt = Date.now() + laserDuration * 1000;
+
+          // Incremental rendering prevents O(n²) redraws on long handwriting strokes.
+          if (stroke.tool !== 'Laser Pointer' && stroke.tool !== 'Eraser' && readingComfortToolMap[stroke.tool]) {
+            for (const sample of samples) {
+              const nextPoint = pointFromEvent(sample, activeRect);
+              stroke.points.push(nextPoint);
+              drawReadingComfortLiveSegment(ctx, previousPoint, nextPoint, stroke);
+              previousPoint = nextPoint;
+            }
+            return;
+          }
+          ctx.save();
+          ctx.globalCompositeOperation = stroke.tool === 'Eraser' ? 'destination-out' : 'source-over';
+          ctx.strokeStyle = stroke.color;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.globalAlpha = stroke.tool === 'Soft Brush' ? 0.28 : (stroke.tool === 'Writing Marker' ? 0.55 : 1);
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = stroke.tool === 'Eraser'
+            ? Math.max(8, stroke.width)
+            : stroke.width * (stroke.tool === 'Writing Marker' ? 2.4 : 1);
+          if (stroke.tool === 'Neon Glow' || stroke.tool === 'Laser Pointer') {
+            ctx.shadowColor = stroke.color;
+            ctx.shadowBlur = stroke.tool === 'Neon Glow' ? 14 : 8;
+          }
+          ctx.beginPath();
+          ctx.moveTo(previousPoint.x, previousPoint.y);
+          for (const sample of samples) {
+            const nextPoint = pointFromEvent(sample, activeRect);
+            stroke.points.push(nextPoint);
+            ctx.lineTo(nextPoint.x, nextPoint.y);
+            previousPoint = nextPoint;
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const finishStroke = (event) => {
+          if (!stroke) return;
+          if (event) event.preventDefault();
+          stroke = null;
+          activeRect = null;
+          scheduleSave();
+        };
+
+        canvas.addEventListener('pointerdown', startStroke, { passive: false });
+        canvas.addEventListener('pointermove', (event) => updateBoardPointer(event, canvas), { passive: true });
+        canvas.addEventListener('pointerleave', () => {
+          boardPointer.visible = false;
+          boardPointerPreview.style.display = 'none';
+        });
+        canvas.addEventListener('pointermove', moveStroke, { passive: false });
+        canvas.addEventListener('pointerup', finishStroke, { passive: false });
+        canvas.addEventListener('pointercancel', finishStroke, { passive: false });
+        canvas.addEventListener('lostpointercapture', finishStroke);
+        canvas.addEventListener('contextmenu', event => event.preventDefault());
+      }
+
+      function setInk(color) {
+        ink = color;
+        $('#hex').textContent = color.toUpperCase();
+        document.querySelectorAll('.swatch').forEach((button) => {
+          button.classList.toggle('sel', button.dataset.c === color);
+        });
+      }
+
+      function buildSwatches(element) {
+        colors.forEach((color) => {
+          const button = document.createElement('button');
+          button.className = 'swatch';
+          button.style.background = color;
+          button.dataset.c = color;
+          button.onclick = () => setInk(color);
+          element.appendChild(button);
+        });
+      }
+
+      buildSwatches($('#colors'));
+      buildSwatches($('#topColors'));
+      setInk(ink);
+
+      themeDefs.forEach(([name, bg, rule, paper], index) => {
+        const button = document.createElement('button');
+        button.textContent = name;
+        button.className = index === 0 ? 'active' : '';
+        button.onclick = () => {
+          pages[current].bg = bg;
+          pages[current].rule = rule;
+          pages[current].paper = paper;
+          render();
+          scheduleSave();
+          $('#themes').querySelectorAll('button').forEach((item) => item.classList.remove('active'));
+          button.classList.add('active');
+        };
+        $('#themes').appendChild(button);
+      });
+
+      toolDefs.forEach(([name, description, color]) => {
+        const button = document.createElement('button');
+        button.className = 'tool' + (name === tool ? ' sel' : '');
+        button.style.setProperty('--c', color);
+        button.innerHTML = `${name}<small>${description}</small>`;
+        button.onclick = () => {
+          tool = name;
+          const sizeInput = $('#size');
+          sizeInput.max = tool === 'Eraser' ? '500' : '50';
+          if (tool !== 'Eraser' && size > 50) {
+            size = 50;
+            sizeInput.value = '50';
+            $('#sizeLabel').textContent = '50px';
+          }
+          $('#tools').querySelectorAll('button').forEach((item) => item.classList.remove('sel'));
+          button.classList.add('sel');
+        };
+        $('#tools').appendChild(button);
+      });
+
+      $('#customInk').oninput = (event) => setInk(event.target.value);
+
+      $('#size').oninput = (event) => {
+        size = +event.target.value;
+        $('#sizeLabel').textContent = size + 'px';
+        if (boardPointer.visible) {
+          const effectiveWidth = tool === 'Eraser' ? Math.max(8, size) :
+            size * ({'Soft Brush':2,'Writing Marker':2.2,'Soft Marker':2.2,'Calligraphy':1.8,'Fountain Pen':1.5}[tool] || 1);
+          boardPointer.diameter = Math.max(5, effectiveWidth * (boardPointer.canvasScale || 1));
+          boardPointerPreview.style.width = boardPointer.diameter + 'px';
+          boardPointerPreview.style.height = boardPointer.diameter + 'px';
+        }
+      };
+
+      $('#laserDuration').oninput = (event) => {
+        laserDuration = +event.target.value;
+        $('#laserLabel').textContent = laserDuration + ' sec';
+      };
+
+      $('#boardColor').oninput = (event) => {
+        pages[current].bg = event.target.value;
+        render();
+        scheduleSave();
+      };
+
+      $('#gap').oninput = (event) => {
+        $('#gapVal').textContent = event.target.value + 'px';
+        render();
+        scheduleSave();
+      };
+
+      $('#paper').onchange = (event) => {
+        pages[current].paper = event.target.value;
+        render();
+        scheduleSave();
+      };
+
+      $('#undo').onclick = () => {
+        if (!pages[current].strokes.length) return;
+        pages[current].strokes.pop();
+        draw(current);
+        broadcastBoard();
+        scheduleSave();
+      };
+
+      $('#clear').onclick = () => {
+        modal('Clear page?', '<p>Remove all ink from this page?</p>', 'Clear', () => {
+          pages[current].strokes = [];
+          draw(current);
+          broadcastBoard();
+          scheduleSave();
+        });
+      };
+     $('#newPage').onclick = () => {
+  const currentPage = pages[current];
+
+  const pageCopy = {
+    ...newPage(),
+    paper: currentPage.paper,
+    bg: currentPage.bg,
+    rule: currentPage.rule
+  };
+
+  pages.splice(current + 1, 0, pageCopy);
+  current = current + 1;
+
+  render();
+  scheduleSave();
+};
+      $('#deletePage').onclick = () => {
+        if (pages.length <= 1) {
+          toast('At least one page must remain');
+          return;
+        }
+        modal('Delete this page?', `<p>Delete page ${current + 1}? This cannot be undone.</p>`, 'Delete', () => {
+          pages.splice(current, 1);
+          current = Math.min(current, pages.length - 1);
+          render();
+          scheduleSave();
+          toast('Page deleted');
+        });
+      };
+
+      $('#deleteAllPages').onclick = () => {
+        modal('Delete all pages?', '<p>This will remove every page and its writing. A fresh blank page will be created.</p>', 'Delete All', () => {
+          pages = [newPage()];
+          current = 0;
+          render();
+          scheduleSave();
+          broadcastBoard();
+          toast('All pages deleted');
+        });
+      };
+
+      $('#prev').onclick = () => {
+        if (current > 0) {
+          current--;
+          render();
+          scheduleSave();
+        }
+      };
+
+      $('#next').onclick = () => {
+        if (current < pages.length - 1) {
+          current++;
+          render();
+          scheduleSave();
+        }
+      };
+
+      function setZoom(delta) {
+        zoom = Math.max(50, Math.min(200, zoom + delta));
+        $('#zoomLabel').textContent = zoom + '%';
+        render();
+        scheduleSave();
+      }
+
+      $('#plus').onclick = () => setZoom(10);
+      $('#minus').onclick = () => setZoom(-10);
+
+      $('#lock').onclick = () => {
+        locked = !locked;
+        $('#lock').textContent = locked ? '🔒 Locked' : '🔓 Lock';
+      };
+
+      $('#cursor').onclick = () => {
+        cursor = !cursor;
+        $('#cursor').classList.toggle('active', cursor);
+        $('#cursor').innerHTML = cursor
+          ? '⌖ Cursor On <span style="float:right;color:#2c6">●</span>'
+          : '⌖ Cursor Off <span style="float:right;color:#f66">●</span>';
+        toast(cursor ? 'Cursor mode' : 'Drawing mode');
+      };
+
+      $('#sidebarToggle').onclick = () => {
+        document.body.classList.toggle('sidebar-hidden');
+      };
+
+      $('#toolbarToggle').onclick = () => {
+        document.body.classList.toggle('toolbar-hidden');
+      };
+
+      $('#full').onclick = () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen?.();
+      };
+
+      $('#studentFull').onclick = async () => {
+        const screen = $('#studentScreen');
+        try {
+          if (document.fullscreenElement === screen) {
+            await document.exitFullscreen();
+          } else if (!document.fullscreenElement) {
+            await screen.requestFullscreen?.();
+          }
+        } catch (error) {
+          console.warn('Student fullscreen could not be changed:', error);
+        }
+      };
+
+      document.addEventListener('fullscreenchange', () => {
+        const button = $('#studentFull');
+        if (button) {
+          button.textContent = document.fullscreenElement === $('#studentScreen')
+            ? '⛶ Exit Fullscreen'
+            : '⛶ Fullscreen';
+        }
+      });
+
+      // Student controls appear only after a screen touch/click, then auto-hide.
+      let studentControlsTimer = null;
+      function showStudentControls() {
+        const bar = $('.student-top');
+        if (!bar) return;
+        bar.classList.add('controls-visible');
+        bar.classList.remove('controls-hidden');
+        clearTimeout(studentControlsTimer);
+        studentControlsTimer = setTimeout(() => {
+          if ($('#studentScreen').classList.contains('open')) {
+            bar.classList.remove('controls-visible');
+            bar.classList.add('controls-hidden');
+          }
+        }, 3500);
+      }
+      const studentScreen = $('#studentScreen');
+      studentScreen.addEventListener('pointerdown', showStudentControls, { passive: true });
+      studentScreen.addEventListener('touchstart', showStudentControls, { passive: true });
+      studentScreen.addEventListener('mousemove', showStudentControls, { passive: true });
+      studentScreen.addEventListener('keydown', showStudentControls);
+      studentScreen.addEventListener('click', (event) => {
+        if (event.target.closest('.student-top')) showStudentControls();
+      });
+
+      // YouTube-style viewer controls: fit by default, optional zoom and pan.
+      const studentVideo = $('#studentVideo');
+      let studentZoom = 1;
+      let studentPanX = 0;
+      let studentPanY = 0;
+      let activePointers = new Map();
+      let pinchStartDistance = 0;
+      let pinchStartZoom = 1;
+      let dragStart = null;
+      let lastTapAt = 0;
+
+      function applyStudentZoom() {
+        studentVideo.style.transform =
+          `translate(${studentPanX}px, ${studentPanY}px) scale(${studentZoom})`;
+      }
+      function resetStudentZoom() {
+        studentZoom = 1;
+        studentPanX = 0;
+        studentPanY = 0;
+        applyStudentZoom();
+      }
+      function setStudentZoom(next) {
+        studentZoom = Math.max(1, Math.min(4, next));
+        if (studentZoom === 1) {
+          studentPanX = 0;
+          studentPanY = 0;
+        }
+        applyStudentZoom();
+        showStudentControls();
+      }
+      $('#studentZoomIn').onclick = () => setStudentZoom(studentZoom + 0.25);
+      $('#studentZoomOut').onclick = () => setStudentZoom(studentZoom - 0.25);
+      $('#studentZoomReset').onclick = resetStudentZoom;
+
+      function pointerDistance(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+      studentVideo.addEventListener('pointerdown', (event) => {
+        studentVideo.setPointerCapture?.(event.pointerId);
+        activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (activePointers.size === 1) {
+          dragStart = {
+            x: event.clientX, y: event.clientY,
+            panX: studentPanX, panY: studentPanY
+          };
+          const now = Date.now();
+          if (now - lastTapAt < 320) {
+            setStudentZoom(studentZoom > 1 ? 1 : 2);
+            lastTapAt = 0;
+          } else {
+            lastTapAt = now;
+          }
+        } else if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          pinchStartDistance = pointerDistance(pts[0], pts[1]);
+          pinchStartZoom = studentZoom;
+          dragStart = null;
+        }
+        showStudentControls();
+      });
+      studentVideo.addEventListener('pointermove', (event) => {
+        if (!activePointers.has(event.pointerId)) return;
+        activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (activePointers.size >= 2) {
+          const pts = Array.from(activePointers.values()).slice(0, 2);
+          if (pinchStartDistance > 0) {
+            setStudentZoom(pinchStartZoom * pointerDistance(pts[0], pts[1]) / pinchStartDistance);
+          }
+        } else if (studentZoom > 1 && dragStart) {
+          studentPanX = dragStart.panX + event.clientX - dragStart.x;
+          studentPanY = dragStart.panY + event.clientY - dragStart.y;
+          applyStudentZoom();
+        }
+      });
+      function endStudentPointer(event) {
+        activePointers.delete(event.pointerId);
+        if (activePointers.size < 2) pinchStartDistance = 0;
+        if (!activePointers.size) dragStart = null;
+      }
+      studentVideo.addEventListener('pointerup', endStudentPointer);
+      studentVideo.addEventListener('pointercancel', endStudentPointer);
+      studentVideo.addEventListener('lostpointercapture', endStudentPointer);
+      window.addEventListener('resize', resetStudentZoom);
+
+      $('#comfort').onclick = () => document.body.classList.toggle('comfort');
+      $('#export').onclick = () => window.print();
+      $('#chatToggle').onclick = () => {
+        $('#chat').classList.toggle('open');
+        $('#chatTitle').textContent = 'Class chat';
+      };
+
+      function startCam() {
+        navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1280, max: 1280 },
+            height: { ideal: 720, max: 720 },
+            frameRate: { ideal: 24, max: 24 }
+          },
+          audio: false
+        }).then((stream) => {
+          cameraStream = stream;
+          $('#cameraVideo').srcObject = stream;
+          $('#cameraVideo').src = '';
+          $('#cameraBox').classList.add('on');
+          $('#camToggle').textContent = 'Hide Cam';
+        }).catch(() => {
+          toast('Camera permission denied or camera unavailable');
+        });
+      }
+
+      function stopCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((track) => track.stop());
+          cameraStream = null;
+        }
+        $('#cameraVideo').srcObject = null;
+        $('#cameraVideo').src = '';
+        $('#cameraBox').classList.remove('on');
+        $('#camToggle').textContent = 'Show Cam';
+      }
+
+      $('#camToggle').onclick = () => {
+        if ($('#cameraBox').classList.contains('on')) stopCamera();
+        else startCam();
+      };
+
+      $('#camClose').onclick = stopCamera;
+      $('#mirror').onclick = () => $('#cameraBox').classList.toggle('mirror');
+
+      $('#shape').onclick = () => {
+        camShape = (camShape + 1) % 3;
+        const box = $('#cameraBox');
+        box.classList.remove('circle', 'square', 'rect');
+        box.classList.add(['rect', 'circle', 'square'][camShape]);
+        $('#shape').textContent = ['▭', '●', '□'][camShape];
+      };
+
+      $('#camSize').onclick = () => {
+        const box = $('#cameraBox');
+        box.style.width = (box.offsetWidth + 45) + 'px';
+        box.style.height = (box.offsetHeight + 30) + 'px';
+      };
+
+      $('#camSmaller').onclick = () => {
+        const box = $('#cameraBox');
+        box.style.width = Math.max(100, box.offsetWidth - 45) + 'px';
+        box.style.height = Math.max(70, box.offsetHeight - 30) + 'px';
+      };
+
+      let moving = false;
+      let moveDX = 0;
+      let moveDY = 0;
+
+      $('#cameraBox').addEventListener('pointerdown', (event) => {
+        if (event.target.closest('button') || event.target.id === 'resize') return;
+        moving = true;
+        const rect = $('#cameraBox').getBoundingClientRect();
+        moveDX = event.clientX - rect.left;
+        moveDY = event.clientY - rect.top;
+        $('#cameraBox').setPointerCapture(event.pointerId);
+      });
+
+      $('#cameraBox').addEventListener('pointermove', (event) => {
+        if (!moving) return;
+        const box = $('#cameraBox');
+        box.style.left = Math.max(0, Math.min(innerWidth - 70, event.clientX - moveDX)) + 'px';
+        box.style.top = Math.max(0, Math.min(innerHeight - 50, event.clientY - moveDY)) + 'px';
+      });
+
+      $('#cameraBox').addEventListener('pointerup', () => moving = false);
+      $('#cameraBox').addEventListener('pointercancel', () => moving = false);
+
+      $('#resize').onpointerdown = (event) => {
+        event.stopPropagation();
+        event.preventDefault();
+
+        const box = $('#cameraBox');
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const startW = box.offsetWidth;
+        const startH = box.offsetHeight;
+
+        const move = (pointerEvent) => {
+          box.style.width = Math.max(100, startW + pointerEvent.clientX - startX) + 'px';
+          box.style.height = Math.max(70, startH + pointerEvent.clientY - startY) + 'px';
+        };
+
+        const end = () => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', end);
+        };
+
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', end);
+      };
+
+      $('#openFile').onclick = () => $('#fileInput').click();
+
+      async function openPdfFile(file) {
+        try {
+          if (!window.pdfjsLib) {
+            toast('PDF support not loaded.');
+            return;
+          }
+
+          pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+          const pdf = await pdfjsLib.getDocument({
+            data: await file.arrayBuffer()
+          }).promise;
+
+          const key = `pdf-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          pdfDocs.set(key, pdf);
+
+          const insertAt = Math.min(current + 1, pages.length);
+          const importedPages = [];
+          for (let index = 0; index < pdf.numPages; index++) {
+            const pdfPage = await pdf.getPage(index + 1);
+            const pageViewport = pdfPage.getViewport({ scale: 1 });
+            const boardWidth = PAGE_W;
+            const boardHeight = Math.max(300, Math.round(boardWidth * pageViewport.height / pageViewport.width));
+            importedPages.push({
+              ...newPage(),
+              paper: 'blank',
+              bg: '#fff',
+              pdfKey: key,
+              pdfPage: index + 1,
+              boardWidth,
+              boardHeight
+            });
+          }
+
+          pages.splice(insertAt, 0, ...importedPages);
+          current = insertAt;
+          render();
+          goToPage(insertAt, true);
+          toast(`${pdf.numPages} PDF page(s) inserted after board page ${insertAt}`);
+        } catch (error) {
+          console.error(error);
+          toast('PDF open failed. Try again.');
+        }
+      }
+
+      $('#fileInput').onchange = async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const fileName = file.name.toLowerCase();
+
+        if (file.type === 'application/pdf' || fileName.endsWith('.pdf')) {
+          await openPdfFile(file);
+          event.target.value = '';
+          return;
+        }
+
+        if (file.type.startsWith('image/')) {
+          const image = new Image();
+          image.onload = () => {
+            const canvas = pagesEl.querySelector(`canvas[data-page="${current}"]`);
+            if (canvas) {
+              const imageCanvas = document.createElement('canvas');
+              imageCanvas.width = PAGE_W;
+              imageCanvas.height = PAGE_H;
+              const imageCtx = imageCanvas.getContext('2d');
+              imageCtx.fillStyle = '#fff';
+              imageCtx.fillRect(0, 0, PAGE_W, PAGE_H);
+
+              // Fit the photo without distorting its aspect ratio.
+              const scale = Math.min(PAGE_W / image.width, PAGE_H / image.height);
+              const width = image.width * scale;
+              const height = image.height * scale;
+              imageCtx.drawImage(image, (PAGE_W - width) / 2, (PAGE_H - height) / 2, width, height);
+              pages[current].imageData = imageCanvas.toDataURL('image/jpeg', 0.88);
+              draw(current);
+              scheduleSave();
+              toast('Image added as a separate layer. You can write over it now.');
+            }
+            URL.revokeObjectURL(image.src);
+          };
+          image.src = URL.createObjectURL(file);
+          event.target.value = '';
+          return;
+        }
+
+        if (file.type === 'text/plain' || fileName.endsWith('.txt') || fileName.endsWith('.md')) {
+          const text = await file.text();
+          modal('Open text', '<textarea id="fileText"></textarea>', 'Add', () => {
+            const canvas = pagesEl.querySelector(`canvas[data-page="${current}"]`);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = ink;
+            ctx.font = '20px sans-serif';
+            ctx.fillText($('#fileText').value || text, 30, 80, PAGE_W - 60);
+          });
+          $('#fileText').value = text;
+        }
+
+        event.target.value = '';
+      };
+
+    
+      
+async function download(blob, name) {
+  if (window.FreeApp && name.endsWith('.webm')) {
+    try {
+      const saved = await window.FreeApp.saveFile(
+        name,
+        'video/webm',
+        blob
+      );
+
+      if (saved) {
+        toast('Recording saved to Downloads: ' + name);
+        return;
+      }
+    } catch (error) {
+      console.error('Native save failed:', error);
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+
+      $('#files').onclick = () => {
+        modal(
+          'Board files',
+          `
+            <p>Save a portable copy of this board to your computer, or open a saved board JSON.</p>
+            <div class="row">
+              <button id="save">Download board JSON</button>
+              <button id="load">Open board JSON</button>
+              <input id="loadInput" type="file" accept="application/json" hidden>
+            </div>
+          `,
+          'Done'
+        );
+
+        const body = $('#modalBody');
+
+        body.addEventListener('click', (event) => {
+          if (event.target.id === 'save') {
+            download(
+              new Blob([JSON.stringify({ pages })], { type: 'application/json' }),
+              'teaching-board.json'
+            );
+          }
+          if (event.target.id === 'load') $('#loadInput').click();
+        });
+
+        body.addEventListener('change', async (event) => {
+          if (event.target.id !== 'loadInput' || !event.target.files[0]) return;
+
+          try {
+            const parsed = JSON.parse(await event.target.files[0].text());
+            if (!Array.isArray(parsed.pages)) throw new Error('Invalid board');
+
+            pages = parsed.pages.map((page) => ({
+              ...newPage(),
+              ...page,
+              strokes: Array.isArray(page.strokes) ? page.strokes : []
+            }));
+            current = 0;
+            render();
+            scheduleSave();
+            $('#modal').classList.remove('open');
+          } catch {
+            toast('Invalid board file');
+          }
+        });
+      };
+
+      function compositeStream(liveView = false) {
+        const canvas = document.createElement('canvas');
+        canvas.width = RECORD_CAPTURE_WIDTH;
+        canvas.height = RECORD_CAPTURE_HEIGHT;
+        if (liveView) {
+          const liveStageRect = $('#stage').getBoundingClientRect();
+          if (liveStageRect.width > 0 && liveStageRect.height > 0) {
+            // Stream the board viewport aspect ratio, just like a live video player.
+            canvas.height = Math.max(1, Math.round(canvas.width * liveStageRect.height / liveStageRect.width));
+          }
+        }
+
+        const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        let active = true;
+        let animationId = 0;
+        let lastCompositeAt = 0;
+        const COMPOSITE_INTERVAL = 1000 / RECORD_FPS;
+
+        function frame(timestamp = 0) {
+          if (!active) return;
+          animationId = requestAnimationFrame(frame);
+          if (timestamp - lastCompositeAt < COMPOSITE_INTERVAL) return;
+          lastCompositeAt = timestamp;
+
+          const stage = $('#stage');
+          const stageRect = stage.getBoundingClientRect();
+
+          // Mirror the actual board viewport: every visible page and partial page
+          // is included, matching what the teacher currently sees while scrolling.
+          const frameBounds = liveView
+            ? {
+                left: stageRect.left,
+                top: stageRect.top,
+                width: Math.max(1, stageRect.width),
+                height: Math.max(1, stageRect.height)
+              }
+            : {
+                left: 0,
+                top: 0,
+                width: Math.max(1, window.innerWidth),
+                height: Math.max(1, window.innerHeight)
+              };
+
+          const sx = canvas.width / frameBounds.width;
+          const sy = canvas.height / frameBounds.height;
+
+          ctx.fillStyle = '#0d0e11';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          const visibleSheets = Array.from(pagesEl.querySelectorAll('.sheet'))
+            .map((sheet, pageIndex) => ({ sheet, pageIndex, rect: sheet.getBoundingClientRect() }))
+            .filter(({ rect }) =>
+              rect.bottom > stageRect.top &&
+              rect.top < stageRect.bottom &&
+              rect.right > stageRect.left &&
+              rect.left < stageRect.right
+            );
+
+          visibleSheets.forEach(({ pageIndex, rect }) => {
+            const x = (rect.left - frameBounds.left) * sx;
+            const y = (rect.top - frameBounds.top) * sy;
+            const w = rect.width * sx;
+            const h = rect.height * sy;
+
+            const page = pages[pageIndex];
+            const sheet = pagesEl.children[pageIndex]?.querySelector('.sheet');
+            const sheetStyle = sheet ? getComputedStyle(sheet) : null;
+            const boardBg = sheetStyle?.backgroundColor || page?.bg || '#fff';
+            const boardRule = page?.rule || '#d8e1ee';
+            const boardGap = Math.max(8, parseFloat(sheetStyle?.getPropertyValue('--gap')) || 30);
+
+            ctx.fillStyle = boardBg;
+            ctx.fillRect(x, y, w, h);
+
+            // Keep the board's selected paper style visible in the live stream.
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x, y, w, h);
+            ctx.clip();
+            ctx.strokeStyle = boardRule;
+            ctx.fillStyle = boardRule;
+            ctx.lineWidth = Math.max(0.7, sx);
+            if (page?.paper === 'lined') {
+              const gapY = boardGap * sy;
+              ctx.beginPath();
+              for (let lineY = y + gapY; lineY < y + h; lineY += gapY) {
+                ctx.moveTo(x, lineY);
+                ctx.lineTo(x + w, lineY);
+              }
+              ctx.stroke();
+            } else if (page?.paper === 'grid') {
+              const gapX = boardGap * sx;
+              const gapY = boardGap * sy;
+              ctx.beginPath();
+              for (let lineX = x + gapX; lineX < x + w; lineX += gapX) {
+                ctx.moveTo(lineX, y);
+                ctx.lineTo(lineX, y + h);
+              }
+              for (let lineY = y + gapY; lineY < y + h; lineY += gapY) {
+                ctx.moveTo(x, lineY);
+                ctx.lineTo(x + w, lineY);
+              }
+              ctx.stroke();
+            } else if (page?.paper === 'dotted') {
+              const gapX = boardGap * sx;
+              const gapY = boardGap * sy;
+              const dotRadius = Math.max(0.7, sx);
+              for (let dotX = x + gapX; dotX < x + w; dotX += gapX) {
+                for (let dotY = y + gapY; dotY < y + h; dotY += gapY) {
+                  ctx.beginPath();
+                  ctx.arc(dotX, dotY, dotRadius, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
+            ctx.restore();
+
+            const pageWrap = pagesEl.children[pageIndex];
+            const pdfCanvas = pageWrap?.querySelector('canvas[data-pdf-page]');
+            const inkCanvas = pageWrap?.querySelector('canvas[data-page]');
+            if (pdfCanvas) ctx.drawImage(pdfCanvas, x, y, w, h);
+            if (inkCanvas) ctx.drawImage(inkCanvas, x, y, w, h);
+          });
+
+          const video = $('#cameraVideo');
+          const cameraVisible = $('#cameraBox').classList.contains('on');
+          if (cameraVisible && video.readyState >= 2) {
+            const box = $('#cameraBox');
+            const rect = box.getBoundingClientRect();
+            const bx = (rect.left - frameBounds.left) * sx;
+            const by = (rect.top - frameBounds.top) * sy;
+            const bw = rect.width * sx;
+            const bh = rect.height * sy;
+
+            ctx.save();
+            if (box.classList.contains('circle')) {
+              ctx.beginPath();
+              ctx.ellipse(bx + bw / 2, by + bh / 2, bw / 2, bh / 2, 0, 0, Math.PI * 2);
+              ctx.clip();
+            }
+            if (box.classList.contains('mirror')) {
+              ctx.translate(bx + bw, by);
+              ctx.scale(-1, 1);
+              ctx.drawImage(video, 0, 0, bw, bh);
+            } else {
+              ctx.drawImage(video, bx, by, bw, bh);
+            }
+            ctx.restore();
+          }
+
+          // Include the pen/eraser cursor in the live stream as in the recording.
+          if (boardPointer.visible) {
+            const px = (boardPointer.x - frameBounds.left) * sx;
+            const py = (boardPointer.y - frameBounds.top) * sy;
+            const radius = Math.max(2, boardPointer.diameter * sx / 2);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+            ctx.fillStyle = boardPointer.eraser ? 'rgba(239,68,68,.12)' : 'rgba(255,255,255,.18)';
+            ctx.fill();
+            ctx.lineWidth = Math.max(1, 1.5 * sx);
+            ctx.strokeStyle = boardPointer.eraser ? '#ef4444' : '#111827';
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        animationId = requestAnimationFrame(frame);
+
+        const stream = canvas.captureStream(RECORD_FPS);
+        return {
+          stream,
+          stop: () => {
+            active = false;
+            cancelAnimationFrame(animationId);
+            stream.getTracks().forEach((track) => track.stop());
+          }
+        };
+      }
+
+      async function recordToggle() {
+        if (recording) {
+          if (recorder && recorder.state !== 'inactive') recorder.stop();
+          return;
+        }
+
+        let made = null;
+        let stream = null;
+
+        try {
+          made = compositeStream();
+          const tracks = [...made.stream.getVideoTracks()];
+
+          if (!savedMicId || $('#mic').value !== savedMicId) {
+            made?.stop();
+            toast('Save and confirm the selected microphone first');
+            return;
+          }
+          const micStream = await navigator.mediaDevices.getUserMedia({
+            audio: cleanVoiceConstraints(savedMicId)
+          });
+          micStream.getAudioTracks().forEach((track) => tracks.push(track));
+
+          stream = new MediaStream(tracks);
+
+          const options = {
+            videoBitsPerSecond: 2_800_000,
+            audioBitsPerSecond: 96_000
+          };
+
+          if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')) {
+            options.mimeType = 'video/webm;codecs=vp9';
+          } else if (MediaRecorder.isTypeSupported('video/webm;codecs=vp8')) {
+            options.mimeType = 'video/webm;codecs=vp8';
+          }
+
+          recorder = new MediaRecorder(stream, options);
+          const chunks = [];
+
+          recorder.ondataavailable = (event) => {
+            if (event.data.size) chunks.push(event.data);
+          };
+
+          recorder.onstop = () => {
+            download(
+              new Blob(chunks, { type: recorder.mimeType || 'video/webm' }),
+              'teaching-board-recording.webm'
+            );
+
+            made?.stop();
+            stream?.getAudioTracks().forEach((track) => track.stop());
+            recording = false;
+            $('#record').textContent = '🔴 Record Board';
+            $('#pauseRecord').style.display = 'none';
+            $('#pauseRecord').textContent = '⏸ Pause Recording';
+            $('#topRecord').textContent = '🔴 Record';
+            $('#status').textContent = '● Ready';
+            toast('Recording downloaded to your device');
+          };
+
+          recorder.start();
+          recording = true;
+          $('#record').textContent = '■ Stop Recording';
+          $('#pauseRecord').style.display = 'block';
+          $('#pauseRecord').textContent = '⏸ Pause Recording';
+          $('#topRecord').textContent = '■ Stop';
+          $('#status').textContent = '● Recording';
+        } catch (error) {
+          console.error(error);
+          made?.stop();
+          stream?.getTracks().forEach((track) => track.stop());
+          toast('Recording requires camera/mic permissions and a supported browser');
+        }
+      }
+
+      $('#record').onclick = recordToggle;
+      $('#topRecord').onclick = recordToggle;
+      $('#fullMode').onclick = recordToggle;
+      $('#pauseRecord').onclick = () => {
+        if (!recorder || recorder.state === 'inactive') return;
+        if (recorder.state === 'recording') {
+          recorder.pause();
+          $('#pauseRecord').textContent = '▶ Resume Recording';
+          $('#status').textContent = '⏸ Recording paused';
+        } else if (recorder.state === 'paused') {
+          recorder.resume();
+          $('#pauseRecord').textContent = '⏸ Pause Recording';
+          $('#status').textContent = '● Recording';
+        }
+      };
+      $('#micTest').onclick = () => $('#testMic').click();
+
+      $('#testMic').onclick = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: cleanVoiceConstraints($('#mic').value)
+          });
+          $('#status').textContent = '● Mic test active';
+          await scanMicDevices();
+
+          setTimeout(() => {
+            stream.getTracks().forEach((track) => track.stop());
+            $('#status').textContent = recording ? '● Recording' : '● Ready';
+          }, 4000);
+        } catch {
+          toast('Select a microphone and allow browser permission');
+        }
+      };
+
+      async function scanMicDevices() {
+        try {
+          const selected = $('#mic').value || savedMicId;
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const audioInputs = devices.filter((device) => device.kind === 'audioinput');
+
+          $('#mic').innerHTML = '<option value="">Choose a microphone</option>' +
+            audioInputs.map((device, index) =>
+              `<option value="${device.deviceId}">${device.label || 'Microphone ' + (index + 1)}</option>`
+            ).join('');
+
+          if (selected && audioInputs.some((device) => device.deviceId === selected)) {
+            $('#mic').value = selected;
+          }
+          updateMicStatus();
+        } catch {
+          $('#mic').innerHTML = '<option value="">Choose a microphone</option>';
+          updateMicStatus();
+        }
+      }
+
+      function updateMicStatus() {
+        const selected = $('#mic').value;
+        const label = selected ? $('#mic').selectedOptions[0]?.textContent || 'Selected microphone' : 'No microphone selected';
+        $('#micStatus').textContent = 'Selected: ' + label;
+        const isSaved = !!savedMicId && selected === savedMicId;
+        $('#savedMicStatus').textContent = isSaved
+          ? '✓ Saved mic for LIVE + RECORD: ' + label
+          : 'Saved mic: ' + (savedMicId ? 'different microphone' : 'None — save a mic before recording or going live');
+        $('#savedMicStatus').style.color = isSaved ? '#4ade80' : '#fbbf24';
+      }
+
+      $('#rescan').onclick = scanMicDevices;
+      $('#mic').onchange = updateMicStatus;
+      $('#saveMic').onclick = () => {
+        const id = $('#mic').value;
+        if (!id) { toast('Select a microphone first'); return; }
+        savedMicId = id;
+        localStorage.setItem('fjmcSavedMicId', id);
+        updateMicStatus();
+        toast('Microphone saved for recording and live voice');
+      };
+
+      scanMicDevices();
+
+      $('#students').onclick = () => {
+        modal(
+          'Students & phone camera',
+          `
+            <p><b>Phone camera over USB:</b> connect a UVC/webcam-enabled phone to the computer and allow it in browser camera permissions. USB file-transfer/MTP alone does not provide a live camera.</p>
+            <p><b>Phone camera over Wi‑Fi:</b> open an IP camera/WebRTC camera app on the phone and enter its reachable video URL. Both devices must be on the same network; browser-compatible WebRTC/HLS/MJPEG URLs work best.</p>
+            <input id="wifiUrl" placeholder="https://… or http://phone-ip:port/video">
+            <div class="row">
+              <button id="connectWifi">Connect Wi‑Fi camera</button>
+              <button id="chooseDevice">Choose USB / browser camera</button>
+            </div>
+          `,
+          'Done'
+        );
+      };
+
+      $('#modalBody').addEventListener('click', async (event) => {
+        if (event.target.id === 'connectWifi') {
+          const url = $('#wifiUrl').value.trim();
+          try {
+            stopCamera();
+            $('#cameraVideo').src = url;
+            $('#cameraVideo').muted = true;
+            await $('#cameraVideo').play();
+            $('#cameraBox').classList.add('on');
+            $('#camToggle').textContent = 'Hide Cam';
+            $('#modal').classList.remove('open');
+            toast('Wi‑Fi camera connected');
+          } catch {
+            toast('Could not play camera URL. Use a browser-supported stream URL.');
+          }
+        }
+
+        if (event.target.id === 'chooseDevice') {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                width: { ideal: 1920 },
+                height: { ideal: 1080 },
+                frameRate: { ideal: 30, max: 30 }
+              },
+              audio: false
+            });
+            if (cameraStream) cameraStream.getTracks().forEach((track) => track.stop());
+            cameraStream = stream;
+            $('#cameraVideo').src = '';
+            $('#cameraVideo').srcObject = stream;
+            $('#cameraBox').classList.add('on');
+            $('#camToggle').textContent = 'Hide Cam';
+            $('#modal').classList.remove('open');
+          } catch {
+            toast('No available USB/browser camera');
+          }
+        }
+      });
+
+      function escapeHtml(text) {
+        return String(text).replace(/[&<>"']/g, (character) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[character]));
+      }
+
+      function chatLine(text) {
+        const box = $('#chatLog');
+        const line=document.createElement('div'); line.style.cssText='padding:4px 2px;border-bottom:1px solid #303642;';
+        line.textContent=text; box.appendChild(line); box.scrollTop=box.scrollHeight;
+      }
+
+      function sendToAll(message) {
+        connections.forEach((connection) => {
+          if (connection && connection.open) connection.send(message);
+        });
+      }
+
+      function receive(connection) {
+        connections.push(connection);
+
+        connection.on('open', () => {
+          connection.send({
+            type: 'welcome',
+            teacher: peer ? peer.id : null,
+            permissions: true
+          });
+          sendToAll({ type: 'roster', count: connections.length });
+        });
+
+        connection.on('data', (message) => {
+          if (!message) return;
+
+          if (message.type === 'join') {
+            connection.studentPeerId = message.id;
+            connection.studentEmail = String(message.email || 'Email not provided').slice(0, 120);
+            if (liveStream && peer) sendTeacherStreamToStudent(message.id);
+            chatLine('Student joined (entered Gmail): ' + connection.studentEmail);
+            const roster = $('#studentRoster');
+            if (roster) {
+              const row = document.createElement('div');
+              row.style.cssText = 'display:flex;gap:6px;align-items:center;justify-content:space-between;padding:5px;border-bottom:1px solid #343640';
+              const label = document.createElement('span');
+              label.textContent = connection.studentEmail;
+              const mute = document.createElement('button');
+              mute.textContent = 'Mute mic';
+              mute.onclick = () => {
+                connection.muted = !connection.muted;
+                connection.send({ type: connection.muted ? 'muted' : 'mic-unmuted' });
+                mute.textContent = connection.muted ? 'Unmute mic' : 'Mute mic';
+                toast(connection.muted ? 'Student microphone muted' : 'Student may turn their mic on');
+              };
+              row.append(label, mute);
+              roster.appendChild(row);
+            }
+          }
+
+          if (message.type === 'chat') {
+            if (chatLocked || connection.muted || connection.removed) { connection.send({type:'chat-locked'}); return; }
+            const sender = connection.studentEmail || 'Student';
+            chatLine(sender + ': ' + message.text);
+            // The student already adds their own message locally; do not echo it back.
+            connections.forEach((otherConnection) => {
+              if (otherConnection !== connection && otherConnection.open) {
+                otherConnection.send({ type: 'chat', text: message.text, from: sender });
+              }
+            });
+          }
+
+          if (message.type === 'hand') {
+            connection.handRaised = true;
+            chatLine('✋ Hand raised — ' + (connection.studentPeerId || 'student').slice(0,8));
+            toast('A student raised their hand');
+          }
+
+          if (message.type === 'mic-request') {
+            chatLine('🎙 Mic request — ' + (connection.studentPeerId || 'student').slice(0,8));
+            modal(
+              'Allow student microphone?',
+              '<p>Allow this student to send live audio to the teacher?</p>',
+              'Allow',
+              () => {
+                connection.send({ type: 'mic-allowed' });
+                connection.micAllowed = true;
+                toast('Microphone permission allowed');
+              }
+            );
+            $('#modalClose').onclick = () => {
+              connection.send({ type: 'mic-denied' });
+              $('#modal').classList.remove('open');
+            };
+          }
+        });
+
+        connection.on('close', () => {
+          connections = connections.filter((item) => item !== connection);
+          sendToAll({ type: 'roster', count: connections.length });
+        });
+      }
+
+      function broadcastBoard() {
+        if (!liveStream) return;
+        sendToAll({ type: 'board-update', pages, current });
+      }
+
+      function loadPeer() {
+        return new Promise((resolve, reject) => {
+          if (window.Peer) {
+            resolve();
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+
+      function sendTeacherStreamToStudent(studentPeerId) {
+        if (!peer || !liveStream || !studentPeerId || teacherStreamedStudents.has(studentPeerId)) return;
+        const tracks = [...liveStream.getVideoTracks()];
+        if (teacherAudioStream) tracks.push(...teacherAudioStream.getAudioTracks());
+        const outgoingStream = new MediaStream(tracks);
+        try {
+          const outgoingCall = peer.call(studentPeerId, outgoingStream);
+          if (outgoingCall) {
+            teacherStreamedStudents.add(studentPeerId);
+            outgoingCall.on('error', error => console.warn('Teacher-to-student media call failed:', error));
+            outgoingCall.on('close', () => teacherStreamedStudents.delete(studentPeerId));
+          }
+        } catch (error) {
+          console.warn('Unable to send teacher stream:', error);
+        }
+      }
+
+      function startLive() {
+        if (!savedMicId || $('#mic').value !== savedMicId) {
+          toast('Save and confirm the selected microphone first');
+          return;
+        }
+        loadPeer().then(() => {
+          peer = new Peer();
+
+          peer.on('open', (id) => {
+            roomId = id;
+            const link = location.href.split('?')[0] + '?join=' + encodeURIComponent(id);
+
+            modal(
+              'Live class is ready',
+              `
+                <p>Send this join link to students. Students need a modern browser and camera/microphone permissions only if they ask to speak.</p>
+                <input id="shareLink" value="${escapeHtml(link)}" readonly>
+                <div class="row">
+                  <button id="copyLink">Copy student link</button>
+                  <label style="display:flex;align-items:center;gap:5px">
+                    <input id="allowMic" type="checkbox" checked>Allow students to request mic
+                  </label>
+                </div>
+                <p>Connected students: <span id="studentCount">0</span></p>
+                <div id="studentRoster" style="max-height:180px;overflow:auto"></div>
+                <p><b>Moderation:</b> You can mute each student's microphone and control chat.</p>
+                <button id="chatLock">Lock student chat</button> <button id="removeAll">Remove all students</button>
+              `,
+              'Close'
+            );
+
+            $('#modalBody').addEventListener('click', (event) => {
+              if (event.target.id === 'copyLink') { navigator.clipboard?.writeText(link); toast('Student link copied'); }
+              if (event.target.id === 'chatLock') { chatLocked=!chatLocked; sendToAll({type:chatLocked?'chat-locked':'chat-unlocked'}); event.target.textContent=chatLocked?'Unlock student chat':'Lock student chat'; toast(chatLocked?'Student chat locked':'Chat unlocked'); }
+              if (event.target.id === 'removeAll') { connections.forEach(c=>{c.send({type:'removed'});c.close();}); connections=[]; toast('Students removed'); }
+            });
+
+            liveComposite = compositeStream(true);
+            liveStream = liveComposite.stream;
+            teacherStreamedStudents.clear();
+            teacherAudioStream = null;
+            if (navigator.mediaDevices?.getUserMedia) {
+              navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: savedMicId } }, video: false }).then(audioStream => {
+                if (!liveStream || !peer) {
+                  audioStream.getTracks().forEach(track => track.stop());
+                  return;
+                }
+                teacherAudioStream = audioStream;
+                connections.forEach(connection => {
+                  if (connection.studentPeerId) sendTeacherStreamToStudent(connection.studentPeerId);
+                });
+              }).catch(error => {
+                console.warn('Teacher microphone permission unavailable; live video continues without audio:', error);
+                toast('Allow microphone access in browser settings to send your voice to students');
+              });
+            }
+
+            peer.on('connection', receive);
+
+            peer.on('call', (call) => {
+              call.answer();
+              call.on('stream', (stream) => {
+                call.studentPeerId = call.peer;
+                teacherMicAudio = new Audio();
+                teacherMicAudio.srcObject = stream;
+                teacherMicAudio.play().catch(() => {});
+                chatLine('Student microphone connected');
+              });
+            });
+
+            $('#live').textContent = 'End Live';
+            $('#chat').classList.add('open');
+            $('#chatTitle').textContent = 'Live class chat';
+            toast('Live class started — chat is open');
+          });
+
+          peer.on('error', () => toast('Live connection error. Try starting the class again.'));
+        }).catch(() => {
+          toast('Live needs an internet connection to PeerJS signaling');
+        });
+      }
+
+      $('#live').onclick = () => {
+        if (liveStream) {
+          liveComposite?.stop();
+          liveComposite = null;
+          liveStream = null;
+          teacherAudioStream?.getTracks().forEach(track => track.stop());
+          teacherAudioStream = null;
+          teacherStreamedStudents.clear();
+          peer?.destroy();
+          peer = null;
+          connections = [];
+          $('#live').textContent = 'Go Live';
+          toast('Live class ended');
+        } else {
+          startLive();
+        }
+      };
+
+      async function startStudent(id) {
+        try {
+          const studentUser = await window.fjmcSignInStudent();
+          studentEmail = (studentUser.email || '').trim().toLowerCase();
+          if (!/^[^\s@]+@gmail\.com$/i.test(studentEmail)) {
+            throw new Error('Please use a Gmail account.');
+          }
+          await window.fjmcReserveStudentDevice();
+          document.body.classList.add('fjmc-authenticated');
+          document.getElementById('fjmcAuthGate')?.remove();
+        } catch (authError) {
+          const status = document.getElementById('fjmcAuthStatus');
+          if (status) status.textContent = authError.message || 'Student login failed.';
+          return;
+        }
+        loadPeer().then(() => {
+          studentPeer = new Peer();
+
+          studentPeer.on('open', (studentId) => {
+            $('#studentScreen').classList.add('open');
+            $('#chat').classList.add('open');
+            $('#chatTitle').textContent = 'Live class chat';
+            const status = $('#liveViewerStatus');
+            if (status) status.textContent = 'Connected to room. Waiting for teacher video…';
+
+            // Register the incoming media handler before sending the join message.
+            studentPeer.on('call', (call) => {
+              call.answer();
+              call.on('stream', async (stream) => {
+                const video = $('#studentVideo');
+                const backgroundVideo = $('#studentVideoBg');
+                video.srcObject = stream;
+                video.muted = false; // teacher voice is carried on this same live stream
+                video.playsInline = true;
+                if (backgroundVideo) {
+                  backgroundVideo.srcObject = stream;
+                  backgroundVideo.muted = true;
+                  backgroundVideo.playsInline = true;
+                  backgroundVideo.play().catch(() => {});
+                }
+                const statusEl = $('#liveViewerStatus');
+                if (statusEl) statusEl.textContent = 'Live stream received — starting playback…';
+                try {
+                  await video.play();
+                  if (statusEl) statusEl.style.display = 'none';
+                } catch (err) {
+                  if (statusEl) {
+                    statusEl.style.display = 'block';
+                    statusEl.textContent = 'Stream received. Tap the video to start playback with sound.';
+                  }
+                  video.addEventListener('click', () => video.play().then(() => { if (statusEl) statusEl.style.display='none'; }).catch(()=>{}), { once:true });
+                }
+                stream.getVideoTracks().forEach(track => track.onended = () => { if (statusEl) { statusEl.style.display='block'; statusEl.textContent='Teacher stream ended.'; } });
+              });
+              call.on('close', () => { const statusEl=$('#liveViewerStatus'); if(statusEl){statusEl.style.display='block';statusEl.textContent='Live stream disconnected.';} });
+              call.on('error', (err) => { console.warn('Viewer media call error',err); const statusEl=$('#liveViewerStatus'); if(statusEl){statusEl.style.display='block';statusEl.textContent='Unable to receive live video. Rejoin the class.';} });
+            });
+
+            teacherConn = studentPeer.connect(id);
+
+            teacherConn.on('open', () => {
+              teacherConn.send({ type: 'join', id: studentId, email: studentEmail });
+            });
+
+            teacherConn.on('data', async (message) => {
+              if (!message) return;
+
+              if (message.type === 'mic-allowed') {
+                studentMicAllowed = true;
+                $('#studentMicToggle').disabled = false;
+                $('#studentMicToggle').textContent = 'Turn Mic On';
+                toast('Teacher allowed microphone. You control it with the Mic button.');
+              }
+
+              if (message.type === 'mic-denied') {
+                toast('Teacher declined mic request');
+              }
+
+              if (message.type === 'chat') {
+                chatLine((message.from || 'Teacher') + ': ' + message.text);
+              }
+
+              if (message.type === 'welcome' && message.permissions) {
+                $('#askMic').disabled = false;
+              }
+
+              if (message.type === 'removed') { toast('You were removed from this class'); $('#leave').click(); }
+              if (message.type === 'muted') {
+                if (studentMic) studentMic.getTracks().forEach(t => t.stop());
+                studentMic = null;
+                studentMicEnabled = false;
+                $('#studentMicToggle').textContent = 'Mic Off (Teacher muted)';
+                toast('Teacher muted your microphone');
+              }
+              if (message.type === 'mic-unmuted') {
+                $('#studentMicToggle').disabled = !studentMicAllowed;
+                $('#studentMicToggle').textContent = 'Turn Mic On';
+                toast('Teacher has allowed your microphone again. Turn it on when ready.');
+              }
+              if (message.type === 'chat-locked') { $('#sendChat').disabled=true; toast('Chat disabled by teacher'); }
+              if (message.type === 'chat-unlocked') { $('#sendChat').disabled=false; toast('Chat enabled'); }
+              if (message.type === 'board-update') { /* live board is streamed */ }
+            });
+          });
+
+          studentPeer.on('error', () => {
+            toast('Could not connect. Ask teacher for a fresh link.');
+          });
+        }).catch(() => toast('Could not load live class support.'));
+      }
+
+      if (new URLSearchParams(location.search).has('join')) {
+        const id = new URLSearchParams(location.search).get('join');
+        const joinButton = document.getElementById('fjmcGoogleLogin');
+        if (joinButton) joinButton.addEventListener('click', () => startStudent(id));
+      }
+
+      $('#raise').onclick = () => {
+        if (teacherConn) teacherConn.send({ type: 'hand' });
+        toast('Hand raised');
+      };
+
+      $('#askMic').onclick = () => {
+        if (teacherConn) teacherConn.send({ type: 'mic-request' });
+        toast('Asked teacher for mic permission');
+      };
+
+      $('#studentMicToggle').onclick = async () => {
+        if (!studentMicAllowed) {
+          toast('First request permission from your teacher.');
+          return;
+        }
+        if (studentMicEnabled && studentMic) {
+          studentMic.getTracks().forEach(track => track.stop());
+          studentMic = null;
+          studentMicEnabled = false;
+          $('#studentMicToggle').textContent = 'Turn Mic On';
+          toast('Your microphone is off');
+          return;
+        }
+        try {
+          studentMic = await navigator.mediaDevices.getUserMedia({ audio: true });
+          studentPeer.call(new URLSearchParams(location.search).get('join'), studentMic);
+          studentMicEnabled = true;
+          $('#studentMicToggle').textContent = 'Turn Mic Off';
+          toast('Your microphone is on');
+        } catch {
+          studentMic = null;
+          studentMicEnabled = false;
+          toast('Microphone permission denied by browser/device');
+        }
+      };
+
+      $('#studentChat').onclick = () => {
+        $('#chat').classList.toggle('open');
+        $('#chatTitle').textContent = 'Class chat';
+      };
+
+      $('#leave').onclick = () => {
+        teacherConn?.close();
+        studentPeer?.destroy();
+        if (studentMic) studentMic.getTracks().forEach((track) => track.stop());
+        studentMic = null;
+        studentMicEnabled = false;
+        studentMicAllowed = false;
+        $('#studentMicToggle').disabled = true;
+        $('#studentMicToggle').textContent = 'Mic Off';
+        $('#studentScreen').classList.remove('open');
+        const viewerStatus=$('#liveViewerStatus'); if(viewerStatus){viewerStatus.style.display='block';viewerStatus.textContent='Connecting to teacher…';}
+        $('#studentVideo').srcObject=null;
+        $('#studentVideoBg').srcObject=null;
+        resetStudentZoom();
+        toast('You left the class');
+      };
+
+      $('#sendChat').onclick = () => {
+        const text = $('#chatInput').value.trim();
+        if (!text) return;
+
+        if (teacherConn) {
+          teacherConn.send({ type: 'chat', text, email: studentEmail });
+          chatLine(studentEmail + ': ' + text);
+        } else {
+          sendToAll({ type: 'chat', text, from: 'Teacher' });
+          chatLine('You: ' + text);
+        }
+        $('#chatInput').value = '';
+      };
+
+      $('#chatInput').onkeydown = (event) => {
+        if (event.key === 'Enter') $('#sendChat').click();
+      };
+
+      $('#dpp').onclick = () => {
+        modal(
+          'DPP',
+          '<p>Daily Practice Problems — draft a question for students.</p><textarea id="dppText" placeholder="Write a problem…"></textarea>',
+          'Share',
+          () => {
+            const text = $('#dppText')?.value;
+            if (text) sendToAll({ type: 'chat', text: 'DPP: ' + text });
+          }
+        );
+      };
+
+      setInterval(() => {
+        const now = Date.now();
+        pages.forEach((page, index) => {
+          if (!page.strokes.some((stroke) => stroke.tool === 'Laser Pointer')) return;
+          const filtered = page.strokes.filter((stroke) =>
+            stroke.tool !== 'Laser Pointer' || stroke.expiresAt > now
+          );
+          if (filtered.length !== page.strokes.length) {
+            page.strokes = filtered;
+            draw(index);
+          }
+        });
+      }, 400);
+
+      restoreBoard().finally(() => render());
+      window.addEventListener('beforeunload', () => { try { persistBoard(); } catch (_) {} });
+      window.addEventListener('resize', () => render());
+    })();
+  </script>
+
+
+  <script>
+    // FJMC Firebase authentication and access control.
+    const fjmcFirebaseConfig = {
+      apiKey: "AIzaSyBHczMFDylYD7-yBO7qzqNYD4wKTlA-Ojc",
+      authDomain: "fjmc-teaching.firebaseapp.com",
+      projectId: "fjmc-teaching",
+      storageBucket: "fjmc-teaching.firebasestorage.app",
+      messagingSenderId: "329823727798",
+      appId: "1:329823727798:web:ba596e9dd391dc0806b617",
+      measurementId: "G-FHQVPJ08CL"
+    };
+    firebase.initializeApp(fjmcFirebaseConfig);
+    const fjmcAuth = firebase.auth();
+    const fjmcDb = firebase.firestore();
+    const fjmcFunctions = firebase.app().functions('asia-south1');
+    const fjmcProvider = new firebase.auth.GoogleAuthProvider();
+    fjmcProvider.setCustomParameters({ prompt: 'select_account' });
+
+    function fjmcDeviceId() {
+      let id = localStorage.getItem('fjmc_student_device_id');
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() :
+          'xxxxxxxxyxxx4xxxyxxxyxxxxxxxxxxx'.replace(/[xy]/g, c => {
+            const r = Math.random() * 16 | 0;
+            return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+          }));
+        localStorage.setItem('fjmc_student_device_id', id);
+      }
+      return id;
+    }
+
+    window.fjmcSignInStudent = async function () {
+      let user = fjmcAuth.currentUser;
+      if (!user) {
+        const result = await fjmcAuth.signInWithPopup(fjmcProvider);
+        user = result.user;
+      }
+      if (!user || !user.email || !user.email.toLowerCase().endsWith('@gmail.com')) {
+        await fjmcAuth.signOut();
+        throw new Error('Please sign in with a Gmail account.');
+      }
+      return user;
+    };
+
+    window.fjmcReserveStudentDevice = async function () {
+      const reserve = fjmcFunctions.httpsCallable('reserveStudentDevice');
+      const result = await reserve({ deviceId: fjmcDeviceId() });
+      if (!result.data || result.data.allowed !== true) {
+        throw new Error('This Gmail is already registered on another device.');
+      }
+      return result.data;
+    };
+
+    async function fjmcTeacherLogin() {
+      const status = document.getElementById('fjmcAuthStatus');
+      const button = document.getElementById('fjmcGoogleLogin');
+      try {
+        status.textContent = 'Signing in…';
+        button.disabled = true;
+        const result = await fjmcAuth.signInWithPopup(fjmcProvider);
+        const teacherDoc = await fjmcDb.collection('teachers').doc(result.user.uid).get();
+        if (!teacherDoc.exists || teacherDoc.data().active !== true) {
+          await fjmcAuth.signOut();
+          throw new Error('This Gmail is not authorized as a teacher. Ask admin to add your UID.');
+        }
+        document.body.classList.add('fjmc-authenticated');
+        document.getElementById('fjmcAuthGate')?.remove();
+      } catch (error) {
+        status.textContent = error.message || 'Login failed. Please try again.';
+        button.disabled = false;
+      }
+    }
+
+    const isStudentJoin = new URLSearchParams(location.search).has('join');
+    if (!isStudentJoin) {
+      document.getElementById('fjmcGoogleLogin').addEventListener('click', fjmcTeacherLogin);
+    } else {
+      document.getElementById('fjmcAuthMessage').textContent =
+        'Live lecture dekhne ke liye apne Gmail account se sign in karein. Ek Gmail ek device par 5 din ke liye registered rahega.';
+      document.getElementById('fjmcGoogleLogin').textContent = 'Student Gmail se Continue karein';
+    }
+  </script>
+</body>
+  </html>
