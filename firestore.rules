@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function profile(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+    function activeTeacher(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && profile(uid).role == 'teacher' && profile(uid).active == true
+        && (profile(uid).plan == 'lifetime' || profile(uid).expiresAt > request.time);
+    }
+    match /admins/{uid} { allow read: if signedIn() && request.auth.uid == uid; allow write: if false; }
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && (
+        (request.auth.uid == uid && request.resource.data.role == 'pending' && request.resource.data.active == false)
+        || (activeTeacher(request.auth.uid) && request.resource.data.role == 'student' && request.resource.data.tenantId == request.auth.uid && request.resource.data.active == true)
+      );
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && resource.data.role == 'pending' && request.resource.data.role == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','requestedAt']));
+      allow delete: if false;
+    }
+    match /deviceLocks/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.deviceId is string
+        && request.resource.data.lockedUntil >= request.time + duration.value(4, 'd')
+        && request.resource.data.lockedUntil <= request.time + duration.value(5, 'd');
+      allow update: if signedIn() && request.auth.uid == uid && (
+        (resource.data.deviceId == request.resource.data.deviceId && request.resource.data.lockedUntil == resource.data.lockedUntil)
+        || (request.time >= resource.data.lockedUntil && request.resource.data.deviceId is string
+          && request.resource.data.lockedUntil >= request.time + duration.value(4, 'd')
+          && request.resource.data.lockedUntil <= request.time + duration.value(5, 'd')));
+      allow delete: if false;
+    }
+    match /tenants/{teacherUid}/students/{studentUid} {
+      allow read: if signedIn() && (request.auth.uid == teacherUid || request.auth.uid == studentUid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == teacherUid && activeTeacher(teacherUid)
+        && request.resource.data.uid == studentUid && request.resource.data.tenantId == teacherUid && request.resource.data.role == 'student';
+      allow update, delete: if false;
+    }
+    match /liveSessions/{peerId} {
+      allow read: if signedIn() && ((activeTeacher(request.auth.uid) && request.auth.uid == resource.data.teacherUid)
+        || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && profile(request.auth.uid).role == 'student' && profile(request.auth.uid).active == true
+          && profile(request.auth.uid).tenantId == resource.data.tenantId));
+      allow create, update: if signedIn() && activeTeacher(request.auth.uid)
+        && request.resource.data.teacherUid == request.auth.uid && request.resource.data.tenantId == request.auth.uid && request.resource.data.status == 'active';
+      allow delete: if signedIn() && activeTeacher(request.auth.uid) && resource.data.teacherUid == request.auth.uid;
+    }
+  }
+}
