@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){ return request.auth != null; }
+  function profile(){ return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+  function owner(){ return signed() && profile().role == 'owner' && profile().disabled != true; }
+  function teacher(){ return signed() && profile().role == 'teacher' && profile().disabled != true; }
+  function sameTenant(t){ return signed() && profile().tenantId == t && profile().disabled != true; }
+  match /deviceSessions/{uid} {
+   allow read: if signed() && request.auth.uid == uid;
+   allow create: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.deviceId is string && request.resource.data.deviceId.size() >= 12 && request.resource.data.active == true && request.resource.data.heartbeatAt == request.time;
+   allow update: if signed() && request.auth.uid == uid && request.resource.data.uid == uid && request.resource.data.deviceId is string && request.resource.data.heartbeatAt == request.time && (request.resource.data.active == false || request.resource.data.active == true) && (resource.data.deviceId == request.resource.data.deviceId || resource.data.active == false || resource.data.heartbeatAt < request.time - duration.value(120, 's'));
+   allow delete: if false;
+  }
+  match /users/{uid} {
+   allow read: if signed() && (request.auth.uid == uid || owner() || (teacher() && resource.data.tenantId == profile().tenantId));
+   allow create: if signed() && request.auth.uid == uid && request.resource.data.role == 'pending' && request.resource.data.disabled == false;
+   // A newly registered pending user has no tenantId field yet. Treat a missing
+   // tenantId the same as null so a teacher can assign that account once.
+   // Existing students belonging to another teacher remain protected.
+   allow update: if owner() || (teacher()
+     && resource.data.role in ['pending','student']
+     && request.resource.data.role in ['pending','student']
+     && (!resource.data.keys().hasAny(['tenantId'])
+         || resource.data.tenantId == null
+         || resource.data.tenantId == profile().tenantId)
+     && request.resource.data.tenantId in [profile().tenantId, null]
+     && request.resource.data.disabled == false
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','tenantId','displayName','disabled']));
+   allow delete: if owner();
+  }
+  match /emailLookup/{emailKey} {
+   allow create, update: if signed() && request.resource.data.uid == request.auth.uid && request.resource.data.email == request.auth.token.email;
+   allow read: if owner() || teacher() || (signed() && resource.data.uid == request.auth.uid);
+   allow delete: if false;
+  }
+  match /tenants/{tenantId}/{document=**} { allow read, write: if owner() || sameTenant(tenantId); }
+  match /classes/{classId} {
+   allow read: if signed() && (owner() || (teacher() && resource.data.teacherUid == request.auth.uid) || (profile().role == 'student' && exists(/databases/$(database)/documents/enrollments/$(classId + '_' + request.auth.uid))));
+   allow create: if owner() || (teacher() && request.resource.data.teacherUid == request.auth.uid && request.resource.data.tenantId == profile().tenantId);
+   allow update, delete: if owner() || (teacher() && resource.data.teacherUid == request.auth.uid && request.resource.data.teacherUid == request.auth.uid);
+  }
+  match /enrollments/{enrollmentId} {
+   allow read: if signed() && (owner() || resource.data.studentUid == request.auth.uid || (teacher() && resource.data.teacherUid == request.auth.uid));
+   allow create, update, delete: if owner() || (teacher() && request.resource.data.teacherUid == request.auth.uid && request.resource.data.tenantId == profile().tenantId);
+  }
+  match /liveRooms/{roomId} {
+   allow create, update: if owner() || (teacher() && request.resource.data.teacherUid == request.auth.uid && request.resource.data.tenantId == profile().tenantId);
+   allow read: if signed() && (owner() || (teacher() && resource.data.teacherUid == request.auth.uid) || (profile().role == 'student' && profile().tenantId == resource.data.tenantId && profile().disabled != true));
+   allow delete: if owner() || (teacher() && resource.data.teacherUid == request.auth.uid);
+  }
+  match /classBans/{banId} {
+   allow read: if signed() && (owner() || resource.data.studentUid == request.auth.uid || (teacher() && resource.data.teacherUid == request.auth.uid));
+   allow create, update, delete: if owner() || (teacher() && request.resource.data.teacherUid == request.auth.uid && request.resource.data.tenantId == profile().tenantId);
+  }
+ }
+}
